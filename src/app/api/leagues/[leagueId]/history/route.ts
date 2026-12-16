@@ -37,7 +37,7 @@ export async function GET(_request: Request, context: { params: Promise<{ league
         const rawOwnerName = team.ownerName?.trim() || "";
         const normalizedOwnerName = rawOwnerName.toLowerCase();
         const aliasedOwnerName = managerNameAliases[normalizedOwnerName];
-        const usableOwnerName = aliasedOwnerName || (rawOwnerName && !/^espn\s*fan/i.test(rawOwnerName) ? rawOwnerName : "");
+        const isEspnHandle = /^espn\s*(?:fan)?\s*\d+$/i.test(rawOwnerName) || /^espnfan/i.test(rawOwnerName);\n        const usableOwnerName = aliasedOwnerName || (rawOwnerName && !isEspnHandle ? rawOwnerName : "");
         const row = managers.get(id) || { id, name: usableOwnerName, teamNameHistory: new Map<string, number[]>(), wins: 0, losses: 0, ties: 0, pointsFor: 0, pointsAgainst: 0, seasonsSet: new Set<string>() };
         if (usableOwnerName) row.name = usableOwnerName;
         if (team.name) {
