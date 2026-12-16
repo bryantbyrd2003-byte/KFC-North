@@ -44,8 +44,8 @@ export async function GET(_request: Request, context: { params: Promise<{ league
           picks = picks.map(pick => {
             const manager = managerByTeamId.get(pick.teamId);
             const playerName = manager ? playerByManagerRound.get(`${manager}:${pick.round}`) : undefined;
-            return playerName
-              ? { ...pick, playerName, playerResolved: true, playerSource: "in_person_draft_board_photo" }
+            return manager
+              ? { ...pick, managerName: manager, ...(playerName ? { playerName, playerResolved: true, playerSource: "in_person_draft_board_photo" } : {}) }
               : pick;
           });
         }
