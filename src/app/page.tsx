@@ -11,6 +11,9 @@ export default function Home(){
   const [loading,setLoading]=useState(false);
   const [error,setError]=useState("");
   const [tab,setTab]=useState("HOME");
+  const [history,setHistory]=useState<any|null>(null);
+  const [historyLoading,setHistoryLoading]=useState(false);
+  const [historyError,setHistoryError]=useState("");
   useEffect(()=>{let live=true;setLoading(true);setError("");setData(null);
     fetch(`/api/leagues/${encodeURIComponent(leagueId)}/${season}`)
       .then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.warnings?.join(" ")||d.error||"ESPN data unavailable");return d})
@@ -18,7 +21,7 @@ export default function Home(){
       .finally(()=>{if(live)setLoading(false)});
     return()=>{live=false};
   },[leagueId,season]);
-  const teams=data?.teams||[], rankings=data?.rankings||[];
+  useEffect(()=>{if(tab!=="HISTORY")return;let live=true;setHistoryLoading(true);setHistoryError("");setHistory(null);\n    fetch(`/api/leagues/${encodeURIComponent(leagueId)}/history`).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Historical archive unavailable");return d;})\n      .then(d=>{if(live)setHistory(d)}).catch(e=>{if(live)setHistoryError(e.message)}).finally(()=>{if(live)setHistoryLoading(false)});\n    return()=>{live=false};\n  },[tab,leagueId]);\n  const teams=data?.teams||[], rankings=data?.rankings||[];
   const displayName=data?.name || (leagueId==="91558362" ? "KFC North" : "Fantasy League");
   const nameParts=displayName.split(" ");
   const nameLead=nameParts.slice(0,-1).join(" ") || displayName;
@@ -42,7 +45,8 @@ export default function Home(){
       </div>
       <section className="panel"><h2>Matchup schedule</h2><div className="pad muted">Imported {data.matchups.length} matchup records. Weekly and playoff views will be built from verified schedule data.</div></section>
     </>}
-    <section className="panel"><h2>Archive coverage</h2><div className="pad muted">Target archive: 2019–2026. Select each year above to test access independently. ESPN historical access can vary by league and season.</div></section>
+    {tab==="HISTORY"&&<section className="panel"><h2>Historical season archive · 2019–2026</h2><div className="pad muted">Checking ESPN availability for each season. Only verified responses are counted; this first pass reads from ESPN and does not yet permanently save the records.</div>{historyLoading&&<div className="pad">Checking eight seasons against ESPN… this can take a little while.</div>}{historyError&&<div className="error">{historyError}</div>}{history&&<><div className="cards"><div className="card"><b>{history.availableSeasons}/{history.totalSeasons}</b><span className="muted">SEASONS AVAILABLE</span></div><div className="card"><b>{history.seasons.reduce((n:number,s:any)=>n+s.teamCount,0)}</b><span className="muted">SEASON-TEAM RECORDS</span></div><div className="card"><b>{history.seasons.reduce((n:number,s:any)=>n+s.matchupCount,0)}</b><span className="muted">SCHEDULE ENTRIES</span></div></div><table><thead><tr><th>SEASON</th><th>STATUS</th><th>TEAMS</th><th>MATCHUPS</th><th>DETAIL</th></tr></thead><tbody>{history.seasons.map((s:any)=><tr key={s.year}><td><b>{s.year}</b></td><td>{s.status==="ok"?"Available":s.status==="auth_required"?"Authentication required":s.status==="not_found"?"Not found":"Unavailable"}</td><td>{s.teamCount}</td><td>{s.matchupCount}</td><td>{s.warnings?.join(" ")||"ESPN response received"}</td></tr>)}</tbody></table></>}</section>}
+    <section className="panel"><h2>Archive coverage</h2><div className="pad muted">Target archive: 2019–2026. Open HISTORY to check each season independently. Historical access can vary by season.</div></section>
     <footer className="muted" style={{textAlign:"center",padding:20,fontSize:11}}>LEAGUE DATA IS SHOWN ONLY WHEN RETURNED AND VALIDATED BY ESPN</footer>
   </main>;
 }
