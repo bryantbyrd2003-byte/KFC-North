@@ -29,6 +29,15 @@ QA date: 2026-12-16
 4. **Draft and playoff data:** first-pass ESPN draft-pick and postseason-matchup ingestion is implemented on the expansion branch. Each season still needs pick-count, round-order, player-name, team-to-manager, playoff-tier, bye, and result verification. Draft player names can fall back to ESPN player IDs. Full bracket advancement is not reconstructed. The league confirmed its own 2024 records were not saved; any ESPN data for that season must be labeled as an uncorroborated ESPN-only reconstruction. The 2026 in-person draft awaits an original photo or board record.
 5. **Test coverage:** CI currently runs a production build but has no automated unit/integration tests for award formulas, HOF scoring, manager identity, matchup classification, draft-pick integrity, or archive coverage. Confirmed KFC North manager aliases have been added to the draft importer, but each season's team ownership still needs comparison against the league's historical records.
 
+## Draft player-name resolution follow-up (2026-12-16)
+
+- Draft order and pick sequence are preserved from ESPN `mDraftDetail`; no pick order or manager assignment was rewritten.
+- Player lookup now queries the ESPN season player-list endpoint by the exact set of drafted ESPN player IDs in batches of 100. This avoids relying on the endpoint's default 50-player response and handles players who are no longer active.
+- Each pick now carries a `playerResolved` flag. The API reports resolved and unresolved player-name counts; the Draft History table keeps unresolved ESPN IDs visible for manual follow-up.
+- External ESPN API documentation confirms that `players_wl` defaults to a limited player list and supports ID filtering through `X-Fantasy-Filter`. The player-list endpoint uses a root-level `filterIds` object (not the league-view `players.filterIds` nesting).
+- **Not yet verified against live KFC North responses:** this environment cannot call the ESPN API directly or run the site's server with its ESPN credentials. The code changes are committed to the feature branch, but the actual 2019–2025 resolved-name totals and any remaining unresolved IDs still need to be checked in the branch preview/runtime.
+- Latest change is on `feature/kfc-north-expansion`; no production deploy or merge was made. The latest commit has no associated GitHub Actions push run, so build status remains unverified.
+
 ## Release gate
 
 Do not merge or publish the expansion until automated tests are added for calculations and identity, the exact final commit passes the production build, playoff data semantics are verified, and the latest Netlify preview is manually checked on desktop and mobile. The latest code-fix commits have not yet produced a CI status run; the prior successful build was on an earlier commit and does not verify these changes. Keep the existing production branch unchanged until the preview is approved.
