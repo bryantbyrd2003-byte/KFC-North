@@ -36,3 +36,13 @@ The schema establishes league-scoped primary and foreign keys. Before public mul
 6. Deploy and test end-to-end.
 
 The power-ranking formula is provisional and needs calibration against actual league history.
+
+
+## Awards and Trophy Case milestone
+- Awards API: `/api/leagues/{espnLeagueId}/awards`, which evaluates the 2019–2026 seasons independently and reports coverage.
+- Annual awards: League MVP (45% winning percentage, 45% points scored, 10% point differential), Regular Season Champion (winning percentage, then wins, then points scored), Most Points Scored, Best Regular-Season Record, and League Champion only when ESPN supplies `finalRank = 1`.
+- Weekly awards: Team of the Week, Disaster of the Week, Beatdown of the Week, Heartbreaker, and Lucky Duck, calculated from completed ESPN matchup scores.
+- Statistical fun awards: Unluckiest Manager (weekly score above the league median versus actual wins), Choke Artist (first-half versus second-half win-rate drop), Giant Killer (wins over the season's top quarter by winning percentage), and Basement Dweller only when ESPN provides final placement for every team.
+- Trophy Case: manager profiles are linked by ESPN owner ID and include career awards, championships, aggregate record/scoring, team-name history by season, and season-by-season records.
+- Commissioner-selected custom awards can currently be added and removed in the browser. They are stored in that browser's local storage, not shared across devices or league members yet. The SQL schema includes a `league_awards` table for the future authenticated/database-backed version.
+- No award is generated for a season with no usable results. Unavailable seasons and unconfirmed champions are left blank rather than inferred.
