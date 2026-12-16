@@ -54,7 +54,7 @@ function cookieHeader() {
 
 async function requestSeason(endpoint: string, scoringPeriodId?: number) {
   const url = new URL(endpoint);
-  for (const view of ["mSettings", "mTeam", "mMatchupScore", "mStandings", "mDraftDetail", "mScoreboard"]) url.searchParams.append("view", view);
+  for (const view of ["mSettings", "mTeam", "mMatchupScore", "mStandings", "mDraftDetail", "mScoreboard", "mLiveScoring"]) url.searchParams.append("view", view);
   if (scoringPeriodId && scoringPeriodId > 0) url.searchParams.set("scoringPeriodId", String(scoringPeriodId));
   const headers: Record<string, string> = {
     Accept: "application/json",
