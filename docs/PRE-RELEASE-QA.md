@@ -6,7 +6,7 @@ QA date: 2026-12-16
 
 - Reviewed the current Awards / Hall of Fame / Trophy Case / Champions Corner implementation and the shared ESPN season importer.
 - Reviewed the career-history endpoint and current navigation/page implementation.
-- The expansion branch is a planning branch at this point; the nine newly approved feature pages are not implemented yet.
+- The expansion branch now includes first-pass Draft History and Playoff History screens plus an ESPN draft/playoff importer. This is not a completed or release-verified archive.
 - Repository clone/build could not be run in this environment because outbound access to github.com is unavailable.
 - GitHub Actions build workflow run 21 completed successfully on the expansion branch's milestone-spec commit (Node 22, npm install, next build).
 - Netlify reported a successful deploy-preview status for PR #1 at commit 7515ea31a880d4e820a478b085357de902577815. This is a preview status, not a production deployment. Browser-based visual and click-through testing could not be completed from this environment.
@@ -19,15 +19,15 @@ QA date: 2026-12-16
 3. **Canonical manager identity:** the importer now orders ESPN primaryOwner first. Career history and rivalry calculations use that primary owner only, matching Awards/Trophy Case identity and preventing co-manager duplication. Secondary co-managers are not separately credited.
 4. **Provisional annual awards:** annual awards are withheld until a season is final. A season is final when historical, or when every team has a finalRank and no imported matchup is pending. Coverage reports annualAwardsStatus as final, provisional, or unavailable. Weekly awards remain available during an active season.
 5. **Hall of Fame longevity:** only completed seasons count toward the eight-season eligibility threshold and longevity points.
-6. **Unverified playoff appearances:** a non-null playoffSeed no longer grants Hall of Fame points. The importer does not yet verify postseason participation from bracket/playoff matchup data, so playoffAppearances is zero and playoffAppearancesVerified is false until that source exists.
+6. **Unverified playoff appearances:** a non-null playoffSeed no longer grants Hall of Fame points. A first-pass importer now reads ESPN postseason matchup tiers; playoff participation and advancement still require season-by-season verification before HOF credit is enabled.
 
 ## Findings still requiring attention before release
 
 1. **Playoff data verification remains incomplete:** the importer does not yet identify postseason bracket participation. HOF playoff credit is withheld until a verified bracket/playoff data source is implemented.
 2. **Unluckiest Manager calculation:** the current expectedWins metric counts scores above the weekly league median. That is a median benchmark, not probabilistic expected wins. Rename the metric or implement and document a genuine expected-wins model.
 3. **Custom award persistence:** commissioner awards are stored in browser localStorage. They are not shared across devices or league members and are not protected by commissioner authorization.
-4. **Draft and playoff data:** the normalized importer returns teams and matchup scores only. It does not import draft picks or a playoff bracket. The approved Draft History and Playoff History features need separate data ingestion and verification.
-5. **Test coverage:** CI currently runs a production build but has no automated unit/integration tests for award formulas, HOF scoring, manager identity, matchup classification, or archive coverage.
+4. **Draft and playoff data:** first-pass ESPN draft-pick and postseason-matchup ingestion is implemented on the expansion branch. Each season still needs pick-count, round-order, player-name, team-to-manager, playoff-tier, bye, and result verification. Draft player names can fall back to ESPN player IDs. Full bracket advancement is not reconstructed. The league confirmed its own 2024 records were not saved; any ESPN data for that season must be labeled as an uncorroborated ESPN-only reconstruction. The 2026 in-person draft awaits an original photo or board record.
+5. **Test coverage:** CI currently runs a production build but has no automated unit/integration tests for award formulas, HOF scoring, manager identity, matchup classification, draft-pick integrity, or archive coverage. Confirmed KFC North manager aliases have been added to the draft importer, but each season's team ownership still needs comparison against the league's historical records.
 
 ## Release gate
 
