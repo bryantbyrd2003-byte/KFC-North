@@ -41,7 +41,14 @@ export async function GET(_request: Request, context: { params: Promise<{ league
       }).sort((a,b) => a.week-b.week || a.id-b.id);
       const playoffTeams = [...new Set(postseason.flatMap(game => [game.homeTeamId, game.awayTeamId]).filter(Boolean))];
       return {
-        year, status: "ok", warning: "",
+        year, status: "ok",
+        // The league has confirmed that its own 2024 records were not retained.
+        // ESPN-imported data, if present, is still shown but clearly marked as
+        // an external reconstruction rather than the league's saved record.
+        archiveRecordStatus: year === 2024 ? "league_records_missing" : "espn_import",
+        warning: year === 2024
+          ? "2024 league-owned draft records were not saved. Any picks shown are ESPN-imported only and have not been independently corroborated."
+          : "",
         draft: {
           drafted: season.draft.drafted, inProgress: season.draft.inProgress,
           completeDate: season.draft.completeDate || null, pickCount: picks.length, picks
