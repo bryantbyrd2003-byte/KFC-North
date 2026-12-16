@@ -18,7 +18,11 @@ export default function Home(){
       .finally(()=>{if(live)setLoading(false)});
     return()=>{live=false};
   },[leagueId,season]);
-  const teams=data?.teams||[], rankings=data?.rankings||[];\n  const displayName=data?.name || (leagueId==="91558362" ? "KFC North" : "Fantasy League");\n  const nameParts=displayName.split(" ");\n  const nameLead=nameParts.slice(0,-1).join(" ") || displayName;\n  const nameAccent=nameParts.length>1 ? nameParts[nameParts.length-1] : "";
+  const teams=data?.teams||[], rankings=data?.rankings||[];
+  const displayName=data?.name || (leagueId==="91558362" ? "KFC North" : "Fantasy League");
+  const nameParts=displayName.split(" ");
+  const nameLead=nameParts.slice(0,-1).join(" ") || displayName;
+  const nameAccent=nameParts.length>1 ? nameParts[nameParts.length-1] : "";
   const pages:Record<string,string>={"HOME":"League dashboard","POWER RANKINGS":"Power rankings","TEAMS":"League teams","HISTORY":"Season archive","RECORD BOOK":"All-time record book","AWARDS":"Awards & Hall of Fame","STATISTICS":"League statistics"};
   return <main className="shell">
     <header className="top"><div><div className="brand">{nameLead} <span>{nameAccent}</span></div><div className="tag">FANTASY FOOTBALL LEAGUE</div></div><div className="tag">LEAGUE ID {leagueId}</div></header>
