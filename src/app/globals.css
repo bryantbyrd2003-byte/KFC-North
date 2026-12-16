@@ -22,3 +22,41 @@ button{cursor:pointer}
 @media(max-width:520px){.team-cards{grid-template-columns:1fr}}
 
 .editorial{border-top:1px solid var(--line);margin-top:8px}.editorial-kicker{color:#ff6875;font-size:10px;font-weight:900;letter-spacing:2px}.editorial h3,.team-identity h3{margin:8px 0;font-size:22px}.editorial p{line-height:1.65}.editorial-cards{margin:18px 0}.editorial-cards .card b{font-size:17px;overflow-wrap:anywhere}.team-identity{background:linear-gradient(100deg,#1a2029,#11151b);border-bottom:1px solid var(--line)}.team-identity h3{font-size:28px;color:var(--gold)}.archive-block{margin:18px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden}.archive-block h2{margin:0;padding:14px 16px;background:#171b22;border-left:5px solid var(--gold);font-size:16px;font-style:italic;text-transform:uppercase}
+
+
+.awards-page .archive-block{margin-top:20px}
+.awards-page h3{margin:0;font-size:15px;font-style:italic;text-transform:uppercase;letter-spacing:.5px}
+.award-cards{padding:0 16px 16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.award-card{display:flex;flex-direction:column;gap:9px;min-height:150px;background:linear-gradient(145deg,#1b2029,#101319);border-color:#66502c}
+.award-card b{font-size:17px;color:#f3f4f6}
+.award-card strong{font-size:16px;color:var(--gold)}
+.award-card small{color:var(--muted);line-height:1.5}
+.award-season{color:#f2bd55;font-size:9px;font-weight:900;letter-spacing:1.5px}
+.trophy-room{border-color:#80622e}
+.trophy-room>h2{border-left-color:var(--gold);background:linear-gradient(90deg,#30230f,#171b22)}
+.trophy-profile{padding:22px;background:radial-gradient(ellipse at 50% 0%,#4a3518 0,#1a1b1d 55%,#11141a 100%);border-top:1px solid #745728;border-bottom:1px solid #745728}
+.trophy-profile h3{font-size:28px;color:var(--gold);margin:8px 0}
+.trophy-profile .cards{margin-top:16px}
+.trophy-item{min-height:120px}
+.commissioner-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px}
+.commissioner-form label{display:grid;gap:7px;color:#c4c8d0;font-size:11px;font-weight:bold;letter-spacing:.5px}
+.commissioner-form input,.commissioner-form textarea{width:100%;background:#10141b;color:#fff;border:1px solid #4b515c;border-radius:5px;padding:11px;font:inherit;letter-spacing:normal}
+.commissioner-form label:nth-child(3),.commissioner-form button{grid-column:1/-1}
+.commissioner-form textarea{resize:vertical}
+@media(max-width:800px){.award-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.award-cards{grid-template-columns:1fr}.commissioner-form{grid-template-columns:1fr}.commissioner-form label,.commissioner-form button{grid-column:1}}
+
+.champions-page{overflow:hidden}
+.champions-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:16px}
+.champion-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:245px;padding:20px 14px;text-align:center;border:1px solid #3c424c;border-radius:9px;background:radial-gradient(ellipse at 50% 0%,#252a32 0,#151920 62%,#101319 100%);overflow:hidden}
+.champion-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:#555d69}
+.champion-card.champion-confirmed{border-color:#80622e;background:radial-gradient(ellipse at 50% 0%,#4a3518 0,#1a1b1d 55%,#11141a 100%)}
+.champion-card.champion-confirmed:before{background:linear-gradient(90deg,#8a6429,#f4ca6a,#8a6429)}
+.champion-year{color:#aeb4bf;font-size:10px;font-weight:900;letter-spacing:2px}
+.champion-trophy{font-size:38px;filter:drop-shadow(0 5px 10px #000)}
+.champion-card h3{margin:0;color:#f4c96c;font-size:20px}
+.champion-team{margin:0;color:#e5e7eb;font-size:13px;font-weight:800}
+.champion-card small{max-width:250px;color:var(--muted);font-size:10px;line-height:1.5}
+.champion-card:not(.champion-confirmed) .champion-trophy{filter:grayscale(1);opacity:.35}
+@media(max-width:900px){.champions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.champions-grid{grid-template-columns:1fr}.champion-card{min-height:210px}}
