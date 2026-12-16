@@ -84,5 +84,5 @@ export async function getLeagueSeason(leagueId: number, season: number, leagueNa
       winner: !completed ? "PENDING" : home === away ? "TIE" : home > away ? "HOME" : "AWAY"
     };
   });
-  return { ...base, status: "ok", teams, matchups, warnings: [] };
+  const resolvedName = String(data.settings?.name || leagueName);\n  return { ...base, name: resolvedName, status: "ok", teams, matchups, warnings: [] };
 }
