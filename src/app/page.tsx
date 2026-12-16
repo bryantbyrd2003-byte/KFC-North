@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 
-type League = { season:number; status:string; warnings:string[]; teams:any[]; matchups:any[]; rankings:any[]; fetchedAt?:string };
+type League = { name?:string; season:number; status:string; warnings:string[]; teams:any[]; matchups:any[]; rankings:any[]; fetchedAt?:string };
 const nav=["HOME","POWER RANKINGS","TEAMS","HISTORY","RECORD BOOK","AWARDS","STATISTICS"];
 const years=Array.from({length:8},(_,i)=>2019+i);
 export default function Home(){
@@ -18,12 +18,12 @@ export default function Home(){
       .finally(()=>{if(live)setLoading(false)});
     return()=>{live=false};
   },[leagueId,season]);
-  const teams=data?.teams||[], rankings=data?.rankings||[];
+  const teams=data?.teams||[], rankings=data?.rankings||[];\n  const displayName=data?.name || (leagueId==="91558362" ? "KFC North" : "Fantasy League");\n  const nameParts=displayName.split(" ");\n  const nameLead=nameParts.slice(0,-1).join(" ") || displayName;\n  const nameAccent=nameParts.length>1 ? nameParts[nameParts.length-1] : "";
   const pages:Record<string,string>={"HOME":"League dashboard","POWER RANKINGS":"Power rankings","TEAMS":"League teams","HISTORY":"Season archive","RECORD BOOK":"All-time record book","AWARDS":"Awards & Hall of Fame","STATISTICS":"League statistics"};
   return <main className="shell">
-    <header className="top"><div><div className="brand">KFC <span>NORTH</span></div><div className="tag">FANTASY FOOTBALL LEAGUE · EST. 2019</div></div><div className="tag">LEAGUE ID {leagueId}</div></header>
+    <header className="top"><div><div className="brand">{nameLead} <span>{nameAccent}</span></div><div className="tag">FANTASY FOOTBALL LEAGUE</div></div><div className="tag">LEAGUE ID {leagueId}</div></header>
     <nav className="nav">{nav.map(n=><a href="#" key={n} onClick={e=>{e.preventDefault();setTab(n)}}>{n}</a>)}</nav>
-    <section className="hero"><div className="eyebrow">THE OFFICIAL HOME OF</div><h1>KFC <span>NORTH</span></h1><div className="tag">LEAGUE HISTORY · POWER RANKINGS · RECORDS · BRAGGING RIGHTS</div></section>
+    <section className="hero"><div className="eyebrow">THE OFFICIAL HOME OF</div><h1>{nameLead} <span>{nameAccent}</span></h1><div className="tag">LEAGUE HISTORY · POWER RANKINGS · RECORDS · BRAGGING RIGHTS</div></section>
     <div className="panel"><h2>{pages[tab]}</h2><div className="pad controls">
       <label>ESPN league ID <input value={leagueId} onChange={e=>setLeagueId(e.target.value.replace(/\D/g,""))} inputMode="numeric" placeholder="Enter ESPN league ID" /></label>
       <label>Season <select value={season} onChange={e=>setSeason(Number(e.target.value))}>{years.map(y=><option key={y}>{y}</option>)}</select></label>
