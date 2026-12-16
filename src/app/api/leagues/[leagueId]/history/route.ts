@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export async function GET(_request: Request, context: { params: Promise<{ leagueId: string }> }) {
   const { leagueId: rawLeagueId } = await context.params;
   const leagueId = Number(rawLeagueId);
-  if (!/^\\d+$/.test(rawLeagueId) || !Number.isSafeInteger(leagueId) || leagueId <= 0) {
+  if (!/^\d+$/.test(rawLeagueId) || !Number.isSafeInteger(leagueId) || leagueId <= 0) {
     return NextResponse.json({ error: "A valid numeric ESPN league ID is required." }, { status: 400 });
   }
 
