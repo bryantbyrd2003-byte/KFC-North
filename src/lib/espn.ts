@@ -153,29 +153,42 @@ export async function getLeagueSeason(leagueId: number, season: number, leagueNa
       playoffTierType: typeof m.playoffTierType === "string" ? m.playoffTierType : undefined
     };
   });
-  // Player names are resolved from ESPN's season player pool. If this optional
-  // lookup is unavailable, preserve the pick and expose its ESPN player ID.
+  // Resolve only the players actually present in this draft. The unfiltered
+  // ESPN player-pool endpoint can return a limited/default page, which leaves
+  // many historical picks as "Player #<id>". Request the exact draft player IDs
+  // in bounded batches so old seasons do not depend on the current top-player list.
   const rawPicks = Array.isArray(data.draftDetail?.picks) ? data.draftDetail.picks : [];
-  let playerNames = new Map<number, string>();
-  if (rawPicks.length) {
+  const playerNames = new Map<number, string>();
+  const draftedPlayerIds = [...new Set(rawPicks.map((p: any) => Number(p.playerId)).filter((id: number) => Number.isSafeInteger(id) && id > 0))];
+  for (let offset = 0; offset < draftedPlayerIds.length; offset += 100) {
+    const batch = draftedPlayerIds.slice(offset, offset + 100);
     try {
       const playerUrl = new URL(`${BASE}/seasons/${season}/players`);
       playerUrl.searchParams.set("scoringPeriodId", "0");
       playerUrl.searchParams.set("view", "players_wl");
+      playerUrl.searchParams.set("limit", String(batch.length));
       const playerResponse = await fetch(playerUrl, {
-        headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0 (compatible; KFCNorthLeagueSite/1.0)", ...(cookieHeader() ? { Cookie: cookieHeader() } : {}) },
-        cache: "no-store", signal: AbortSignal.timeout(12000)
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+          "User-Agent": "Mozilla/5.0 (compatible; KFCNorthLeagueSite/1.0)",
+          "x-fantasy-filter": JSON.stringify({ players: { filterIds: { value: batch } } }),
+          ...(cookieHeader() ? { Cookie: cookieHeader() } : {})
+        },
+        cache: "no-store",
+        signal: AbortSignal.timeout(12000)
       });
-      if (playerResponse.ok) {
-        const playerRows = await playerResponse.json();
-        if (Array.isArray(playerRows)) {
-          const entries: [number, string][] = playerRows
-            .map((p: any) => [Number(p.id), String(p.fullName || p.player?.fullName || "")] as [number, string])
-            .filter((entry: [number, string]) => entry[1].length > 0);
-          playerNames = new Map<number, string>(entries);
-        }
+      if (!playerResponse.ok) continue;
+      const playerRows = await playerResponse.json();
+      if (!Array.isArray(playerRows)) continue;
+      for (const row of playerRows) {
+        const id = Number(row.id ?? row.player?.id);
+        const name = String(row.fullName ?? row.player?.fullName ?? row.player?.name ?? "").trim();
+        if (Number.isSafeInteger(id) && id > 0 && name) playerNames.set(id, name);
       }
-    } catch { /* Player labels are optional; draft picks remain usable by ID. */ }
+    } catch {
+      // Keep the pick and ID visible if ESPN cannot resolve this batch.
+    }
   }
   const draft = {
     drafted: Boolean(data.draftDetail?.drafted),
