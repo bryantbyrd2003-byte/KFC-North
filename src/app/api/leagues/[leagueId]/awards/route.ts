@@ -35,7 +35,11 @@ export async function GET(_request: Request, context: { params: Promise<{ league
 
   const awards: Award[] = [];
   const managerMap = new Map<string, any>();
-  const coverage = loaded.map(({ year, status, warning }) => ({ year, status, warning }));
+  const currentYear = new Date().getFullYear();
+  const coverage = loaded.map(({ year, status, warning, season }) => ({
+    year, status, warning,
+    annualAwardsStatus: !season || status !== "ok" ? "unavailable" : year < currentYear || (season.teams.length > 0 && season.teams.every((t: any) => Number.isFinite(Number(t.finalRank)) && t.finalRank !== null) && season.matchups.every((g: any) => g.winner !== "PENDING")) ? "final" : "provisional"
+  }));
   for (const entry of loaded) {
     const season = entry.season;
     if (!season || season.status !== "ok") continue;
@@ -70,13 +74,14 @@ export async function GET(_request: Request, context: { params: Promise<{ league
       if (managerFor(team) !== "Manager name unavailable") row.name = managerFor(team);
       row.teamNames.add(team.name);
       const nameSeasons = row.teamNameSeasons.get(team.name) || new Set<number>(); nameSeasons.add(year); row.teamNameSeasons.set(team.name, nameSeasons);
-      row.seasonRecords.push({ year, teamName: team.name, wins: team.wins, losses: team.losses, ties: team.ties, pointsFor: team.pointsFor, pointsAgainst: team.pointsAgainst, finalRank: team.finalRank ?? null, playoffSeed: team.playoffSeed ?? null });
+      row.seasonRecords.push({ year, completed: year < currentYear || (teams.length > 0 && teams.every((t: any) => t.finalRank !== undefined && t.finalRank !== null && Number.isFinite(Number(t.finalRank))) && (season.matchups || []).every((g: any) => g.winner !== "PENDING")), teamName: team.name, wins: team.wins, losses: team.losses, ties: team.ties, pointsFor: team.pointsFor, pointsAgainst: team.pointsAgainst, finalRank: team.finalRank ?? null, playoffSeed: team.playoffSeed ?? null });
       row.wins += team.wins; row.losses += team.losses; row.ties += team.ties;
       row.pointsFor += team.pointsFor; row.pointsAgainst += team.pointsAgainst; row.seasons.add(year);
       managerMap.set(key, row);
     }
 
-    if (teams.length && teams.some((t: any) => t.wins + t.losses + t.ties > 0 || t.pointsFor > 0)) {
+    const seasonFinalized = year < currentYear || (teams.length > 0 && teams.every((t: any) => t.finalRank !== undefined && t.finalRank !== null && Number.isFinite(Number(t.finalRank))) && (season.matchups || []).every((g: any) => g.winner !== "PENDING"));
+    if (seasonFinalized && teams.length && teams.some((t: any) => t.wins + t.losses + t.ties > 0 || t.pointsFor > 0)) {
       const winScores = normalize(teams.map((t: any) => pct(t)));
       const pointScores = normalize(teams.map((t: any) => t.pointsFor));
       const diffScores = normalize(teams.map((t: any) => t.pointsFor - t.pointsAgainst));
@@ -198,21 +203,25 @@ export async function GET(_request: Request, context: { params: Promise<{ league
     championships: m.championships, wins: m.wins, losses: m.losses, ties: m.ties,
     pointsFor: Number(m.pointsFor.toFixed(1)), pointsAgainst: Number(m.pointsAgainst.toFixed(1)),
     seasons: [...m.seasons].sort((a: number, b: number) => a - b),
+    completedSeasons: m.seasonRecords.filter((s: any) => s.completed).length,
     winPct: (m.wins + m.ties * 0.5) / Math.max(1, m.wins + m.losses + m.ties),
-    playoffAppearances: m.seasonRecords.filter((s: any) => s.playoffSeed !== null && s.playoffSeed !== undefined).length
+    // A seed alone is not proof of a playoff appearance. The current importer
+    // does not yet identify verified postseason participation, so award no HOF credit.
+    playoffAppearances: 0,
+    playoffAppearancesVerified: false
   })).map((m: any) => {
     const pct = m.winPct;
     const winPctPoints = pct < 0.45 ? 0 : pct < 0.48 ? 5 : pct < 0.50 ? 10 : pct < 0.525 ? 15 : pct < 0.55 ? 20 : pct < 0.60 ? 25 : 30;
     const championshipsPoints = Math.min(20, m.championships * 10);
     const mvpCount = m.awards.filter((a: any) => a.category === "annual" && a.title === "League MVP").length;
     const mvpPoints = Math.min(15, mvpCount * 7.5);
-    const longevityPoints = Math.min(10, m.seasons.length * 1.25);
+    const longevityPoints = Math.min(10, m.completedSeasons * 1.25);
     const majorAnnualCount = m.awards.filter((a: any) => a.category === "annual" && a.title !== "League MVP" && a.title !== "League Champion").length;
     const annualPoints = Math.min(10, majorAnnualCount * 2);
     const playoffPoints = Math.min(15, m.playoffAppearances * 3);
     const hofScore = Math.round((winPctPoints + championshipsPoints + mvpPoints + longevityPoints + annualPoints + playoffPoints) * 10) / 10;
     const hasMajorAccomplishment = m.championships >= 1 || mvpCount >= 1 || majorAnnualCount >= 3;
-    const hofEligible = m.seasons.length >= 8 && pct >= 0.525 && hofScore >= 75 && hasMajorAccomplishment;
+    const hofEligible = m.completedSeasons >= 8 && pct >= 0.525 && hofScore >= 75 && hasMajorAccomplishment;
     return { ...m, hofScore, hofEligible, hofBreakdown: { winPctPoints, championshipsPoints, mvpPoints, longevityPoints, annualPoints, playoffPoints, mvpCount, majorAnnualCount } };
   }).sort((a, b) => b.championships - a.championships || b.awards.length - a.awards.length || b.wins - a.wins);
 
