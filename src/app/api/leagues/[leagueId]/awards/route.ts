@@ -5,7 +5,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 type Award = {
-  id: string; year: number; category: "annual" | "weekly";
+  id: string; year: number; category: "annual" | "weekly" | "fun";
   title: string; recipient: string; managerId: string;
   teamName: string; detail: string; source: string;
 };
@@ -43,7 +43,7 @@ export async function GET(_request: Request, context: { params: Promise<{ league
     const teams = season.teams || [];
     const managerIdFor = (team: any) => (team.ownerIds?.[0] ? String(team.ownerIds[0]) : `team-${year}-${team.id}`);
     const managerFor = (team: any) => team.ownerName?.trim() || "Manager name unavailable";
-    const add = (id: string, title: string, team: any, detail: string, category: "annual" | "weekly" = "annual") => {
+    const add = (id: string, title: string, team: any, detail: string, category: "annual" | "weekly" | "fun" = "annual") => {
       awards.push({ id, year, category, title, recipient: managerFor(team), managerId: managerIdFor(team), teamName: team.name, detail, source: "ESPN season and matchup data" });
       const key = managerIdFor(team);
       const row = managerMap.get(key) || { id: key, name: managerFor(team), teamNames: new Set<string>(), awards: [], championships: 0, wins: 0, losses: 0, ties: 0, pointsFor: 0, pointsAgainst: 0, seasons: new Set<number>() };
@@ -81,6 +81,7 @@ export async function GET(_request: Request, context: { params: Promise<{ league
 
     const teamById = new Map(teams.map((t: any) => [Number(t.id), t]));
     const weeks = new Map<number, any[]>();
+    const weeklyStats = new Map<number, { scores: number[]; wins: number; losses: number; expectedWins: number }>();
     for (const game of season.matchups || []) {
       if (game.winner === "PENDING" || !game.homeTeamId || !game.awayTeamId) continue;
       const h = teamById.get(Number(game.homeTeamId)), a = teamById.get(Number(game.awayTeamId));
@@ -94,6 +95,18 @@ export async function GET(_request: Request, context: { params: Promise<{ league
         { team: h, score: game.homeScore, opponent: a, against: game.awayScore, won: game.winner === "HOME", margin: game.homeScore - game.awayScore },
         { team: a, score: game.awayScore, opponent: h, against: game.homeScore, won: game.winner === "AWAY", margin: game.awayScore - game.homeScore }
       ]);
+      const orderedScores = performances.map(p => p.score).sort((a, b) => a - b);
+      const median = orderedScores.length % 2
+        ? orderedScores[Math.floor(orderedScores.length / 2)]
+        : (orderedScores[orderedScores.length / 2 - 1] + orderedScores[orderedScores.length / 2]) / 2;
+      for (const p of performances) {
+        const id = Number(p.team.id);
+        const row = weeklyStats.get(id) || { scores: [], wins: 0, losses: 0, expectedWins: 0 };
+        row.scores.push(p.score);
+        if (p.won) row.wins++; else row.losses++;
+        if (p.score > median) row.expectedWins++;
+        weeklyStats.set(id, row);
+      }
       const high = [...performances].sort((a, b) => b.score - a.score)[0];
       const low = [...performances].sort((a, b) => a.score - b.score)[0];
       const blowout = [...performances].sort((a, b) => b.margin - a.margin)[0];
@@ -103,7 +116,55 @@ export async function GET(_request: Request, context: { params: Promise<{ league
       if (low) add(`weekly-${year}-${week}-disaster`, `Disaster of the Week · Week ${week}`, low.team, `${low.score.toFixed(1)} points scored, the lowest completed team score that week.`, "weekly");
       if (blowout && blowout.margin > 0) add(`weekly-${year}-${week}-beatdown`, `Beatdown of the Week · Week ${week}`, blowout.team, `Won by ${blowout.margin.toFixed(1)} points over ${blowout.opponent.name}.`, "weekly");
       if (heartbreak) add(`weekly-${year}-${week}-heartbreaker`, `Heartbreaker · Week ${week}`, heartbreak.team, `Lost by just ${Math.abs(heartbreak.margin).toFixed(1)} points to ${heartbreak.opponent.name}.`, "weekly");
-      if (lucky) add(`weekly-${year}-${week}-lucky`, `Lucky Duck · Week ${week}`, lucky.team, `Won with ${lucky.score.toFixed(1)} points, the lowest winning score that week.`, "weekly");
+      if (lucky) add("weekly-" + year + "-" + week + "-lucky", "Lucky Duck · Week " + week, lucky.team, "Won with " + lucky.score.toFixed(1) + " points, the lowest winning score that week.", "weekly");
+    }
+
+    const unluckiest = teams.map((team: any) => ({ team, stats: weeklyStats.get(Number(team.id)) }))
+      .filter((x: any) => x.stats && x.stats.scores.length >= 4)
+      .map((x: any) => ({ ...x, gap: x.stats.expectedWins - x.stats.wins }))
+      .sort((a: any, b: any) => b.gap - a.gap)[0];
+    if (unluckiest && unluckiest.gap > 0)
+      add("fun-" + year + "-unluckiest", "Unluckiest Manager", unluckiest.team,
+        unluckiest.gap.toFixed(1) + " more expected wins than actual wins, using weekly league median scoring as the benchmark.", "fun");
+
+    const weeklyRows = [...weeks.entries()].sort((a, b) => a[0] - b[0]);
+    const collapse = teams.map((team: any) => {
+      const results = weeklyRows.flatMap(([week, games]) => {
+        const found = games.find((g: any) => Number(g.h.id) === Number(team.id) || Number(g.a.id) === Number(team.id));
+        if (!found) return [];
+        const home = Number(found.h.id) === Number(team.id);
+        const win = found.game.winner === (home ? "HOME" : "AWAY");
+        return [{ week, win }];
+      });
+      const split = Math.floor(results.length / 2);
+      if (results.length < 6 || split < 2 || results.length - split < 2) return null;
+      const early = results.slice(0, split), late = results.slice(split);
+      const earlyPct = early.filter(r => r.win).length / early.length;
+      const latePct = late.filter(r => r.win).length / late.length;
+      return { team, drop: earlyPct - latePct, earlyPct, latePct };
+    }).filter(Boolean).sort((a: any, b: any) => b.drop - a.drop)[0] as any;
+    if (collapse && collapse.drop >= 0.25)
+      add("fun-" + year + "-choke", "Choke Artist", collapse.team,
+        "Winning percentage fell from " + (collapse.earlyPct * 100).toFixed(0) + "% in the first half to " + (collapse.latePct * 100).toFixed(0) + "% in the second half.", "fun");
+
+    const rankedByRecord = [...teams].sort((a: any, b: any) => pct(b) - pct(a) || b.pointsFor - a.pointsFor);
+    const eliteCount = Math.max(1, Math.ceil(rankedByRecord.length / 4));
+    const eliteIds = new Set(rankedByRecord.slice(0, eliteCount).map((t: any) => Number(t.id)));
+    const giantWins = new Map<number, number>();
+    for (const games of weeks.values()) for (const { game, h, a } of games) {
+      if (eliteIds.has(Number(a.id)) && game.winner === "HOME") giantWins.set(Number(h.id), (giantWins.get(Number(h.id)) || 0) + 1);
+      if (eliteIds.has(Number(h.id)) && game.winner === "AWAY") giantWins.set(Number(a.id), (giantWins.get(Number(a.id)) || 0) + 1);
+    }
+    const giant = [...giantWins.entries()].sort((a, b) => b[1] - a[1])[0];
+    const giantTeam = giant ? teams.find((t: any) => Number(t.id) === giant[0]) : null;
+    if (giantTeam && giant[1] > 0)
+      add("fun-" + year + "-giant-killer", "Giant Killer", giantTeam,
+        giant[1] + " wins against teams in the season's top quarter by winning percentage.", "fun");
+
+    if (teams.length && teams.every((t: any) => Number.isFinite(Number(t.finalRank)))) {
+      const basement = [...teams].sort((a: any, b: any) => Number(b.finalRank) - Number(a.finalRank))[0];
+      add("fun-" + year + "-basement", "Basement Dweller", basement,
+        "Finished " + basement.finalRank + " in the final ESPN standings.", "fun");
     }
   }
 
