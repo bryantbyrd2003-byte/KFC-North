@@ -51,6 +51,50 @@ export async function GET(_request: Request, context: { params: Promise<{ league
         }
       }
 
+      const overallNumbers = picks.map(pick => pick.overallPickNumber).filter(n => Number.isInteger(n) && n > 0);
+      const maxOverallPick = overallNumbers.length ? Math.max(...overallNumbers) : 0;
+      const overallCounts = new Map<number, number>();
+      overallNumbers.forEach(n => overallCounts.set(n, (overallCounts.get(n) || 0) + 1));
+      const duplicateOverallPicks = [...overallCounts.entries()].filter(([, count]) => count > 1).map(([pick]) => pick).sort((a, b) => a - b);
+      const missingOverallPicks = Array.from({ length: maxOverallPick }, (_, index) => index + 1).filter(n => !overallCounts.has(n));
+      const rounds = [...new Set(picks.map(pick => pick.round).filter(n => Number.isInteger(n) && n > 0))].sort((a, b) => a - b);
+      const roundCounts = rounds.map(round => ({ round, picks: picks.filter(pick => pick.round === round).length }));
+      const incompleteRounds = roundCounts.filter(item => item.picks !== season.teams.length);
+      const missingManagerPicks = picks.filter(pick => !pick.managerName || pick.managerName === "Manager unavailable").length;
+      const unresolvedPlayerPicks = picks.filter(pick => !pick.playerResolved).length;
+      const expectedPickCount = season.teams.length * rounds.length;
+      const boardSelections = year === 2026 && leagueId === 91558362
+        ? MANUAL_DRAFT_2026.reduce((total, entry) => total + entry.players.length, 0)
+        : null;
+      const boardSelectionsApplied = year === 2026 && leagueId === 91558362
+        ? picks.filter(pick => pick.playerSource === "in_person_draft_board_photo").length
+        : null;
+      const integrityIssues = [
+        ...(picks.length !== expectedPickCount ? [`Expected ${expectedPickCount} picks from ${season.teams.length} teams × ${rounds.length} rounds; found ${picks.length}.`] : []),
+        ...(missingOverallPicks.length ? [`Missing overall pick numbers: ${missingOverallPicks.join(", ")}.`] : []),
+        ...(duplicateOverallPicks.length ? [`Duplicate overall pick numbers: ${duplicateOverallPicks.join(", ")}.`] : []),
+        ...(incompleteRounds.length ? [`Round pick counts differ from the ${season.teams.length}-team league: ${incompleteRounds.map(item => `round ${item.round} (${item.picks})`).join(", ")}.`] : []),
+        ...(missingManagerPicks ? [`${missingManagerPicks} picks have no resolved manager assignment.`] : []),
+        ...(unresolvedPlayerPicks ? [`${unresolvedPlayerPicks} player names are unresolved.`] : []),
+        ...(boardSelections !== null && boardSelectionsApplied !== boardSelections ? [`In-person board has ${boardSelections} selections but only ${boardSelectionsApplied} were mapped onto ESPN picks.`] : [])
+      ];
+      const draftIntegrity = {
+        status: integrityIssues.length ? "needs_review" : "complete",
+        teamCount: season.teams.length,
+        roundCount: rounds.length,
+        expectedPickCount,
+        actualPickCount: picks.length,
+        missingOverallPicks,
+        duplicateOverallPicks,
+        roundCounts,
+        incompleteRounds,
+        missingManagerPicks,
+        unresolvedPlayerPicks,
+        boardSelections,
+        boardSelectionsApplied,
+        issues: integrityIssues
+      };
+
       const postseason = season.matchups.filter(game => {
         const tier = (game.playoffTierType || "").toUpperCase();
         return tier !== "" && tier !== "NONE" && tier !== "0";
@@ -84,7 +128,7 @@ export async function GET(_request: Request, context: { params: Promise<{ league
           completeDate: season.draft.completeDate || null, pickCount: picks.length,
           resolvedPlayerCount: picks.filter(pick => pick.playerResolved).length,
           playerSource: year === 2026 && leagueId === 91558362 ? "in_person_draft_board_photo" : "espn_player_id_lookup",
-          unresolvedPlayerCount: picks.filter(pick => !pick.playerResolved).length, picks
+          unresolvedPlayerCount: picks.filter(pick => !pick.playerResolved).length, integrity: draftIntegrity, picks
         },
         playoff: {
           matchupCount: postseason.length, completedMatchups: postseason.filter(game => game.status === "complete").length,
