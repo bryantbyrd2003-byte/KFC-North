@@ -26,20 +26,45 @@ function cookieHeader() {
 async function requestSeason(endpoint: string) {
   const url = new URL(endpoint);
   for (const view of ["mSettings", "mTeam", "mMatchupScore", "mStandings"]) url.searchParams.append("view", view);
-  const headers: Record<string, string> = { Accept: "application/json", "User-Agent": "Fantasy-League-Platform/0.2" };
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    "User-Agent": "Mozilla/5.0 (compatible; KFCNorthLeagueSite/1.0)"
+  };
   const cookie = cookieHeader();
   if (cookie) headers.Cookie = cookie;
+
   const response = await fetch(url, { headers, cache: "no-store", signal: AbortSignal.timeout(15000) });
-  const contentType = response.headers.get("content-type") || "";
-  if (response.status === 401 || response.status === 403 || !contentType.includes("json") && response.ok)
-    return { kind: "auth" as const, response };
-  if (response.status === 404) return { kind: "missing" as const, response };
-  if (!response.ok) return { kind: "error" as const, response };
-  const raw = await response.json();
+  const contentType = response.headers.get("content-type") || "unknown";
+  const diagnostic = {
+    httpStatus: response.status,
+    contentType,
+    finalHost: new URL(response.url).host
+  };
+
+  if (response.status === 401 || response.status === 403)
+    return { kind: "auth" as const, diagnostic };
+  if (response.status === 404)
+    return { kind: "missing" as const, diagnostic };
+  if (!response.ok)
+    return { kind: "error" as const, diagnostic };
+
+  const body = await response.text();
+  let raw: any;
+  try {
+    raw = JSON.parse(body);
+  } catch {
+    return { kind: "non_json" as const, diagnostic: { ...diagnostic, bodyType: "non-JSON response", bodyLength: body.length } };
+  }
+
   const data = Array.isArray(raw) ? raw[0] : raw;
-  if (!data || typeof data !== "object" || (!Array.isArray(data.teams) && !data.settings))
-    return { kind: "hollow" as const, response };
-  return { kind: "ok" as const, data, response };
+  if (!data || typeof data !== "object" || (!Array.isArray(data.teams) && !data.settings)) {
+    const keys = raw && typeof raw === "object" ? Object.keys(data || raw).slice(0, 12) : [];
+    return {
+      kind: "hollow" as const,
+      diagnostic: { ...diagnostic, bodyType: Array.isArray(raw) ? "array" : typeof raw, topLevelKeys: keys, bodyLength: body.length }
+    };
+  }
+  return { kind: "ok" as const, data, diagnostic };
 }
 
 export async function getLeagueSeason(leagueId: number, season: number, leagueName = "Fantasy League"): Promise<LeagueSeason> {
@@ -54,12 +79,20 @@ export async function getLeagueSeason(leagueId: number, season: number, leagueNa
     endpoint = historical;
   }
   const base = { leagueId, season, name: leagueName, endpoint, fetchedAt: new Date().toISOString() };
-  if (result.kind === "auth" || result.kind === "hollow")
-    return { ...base, status: "auth_required", teams: [], matchups: [], warnings: ["ESPN requires authentication or returned an incomplete response. Credentials, if needed, must remain server-side."] };
+
+  if (result.kind === "auth" || result.kind === "non_json" || result.kind === "hollow") {
+    const detail = JSON.stringify(result.diagnostic);
+    const message = result.kind === "auth"
+      ? "ESPN denied the request. "
+      : result.kind === "non_json"
+        ? "ESPN returned a non-JSON page instead of league data. "
+        : "ESPN returned JSON, but its structure did not match the expected league response. ";
+    return { ...base, status: "auth_required", teams: [], matchups: [], warnings: [message + detail] };
+  }
   if (result.kind === "missing")
-    return { ...base, status: "not_found", teams: [], matchups: [], warnings: ["ESPN did not return this season through either supported endpoint."] };
+    return { ...base, status: "not_found", teams: [], matchups: [], warnings: ["ESPN returned HTTP 404 for this season."] };
   if (result.kind === "error")
-    return { ...base, status: "upstream_error", teams: [], matchups: [], warnings: [`ESPN returned HTTP ${result.response.status}.`] };
+    return { ...base, status: "upstream_error", teams: [], matchups: [], warnings: [`ESPN returned HTTP ${result.diagnostic.httpStatus}. ${JSON.stringify(result.diagnostic)}`] };
 
   const data = result.data as any;
   const teams: EspnTeam[] = (data.teams || []).map((t: any) => ({
