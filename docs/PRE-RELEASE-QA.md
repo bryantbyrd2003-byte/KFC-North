@@ -14,19 +14,21 @@ QA date: 2026-12-16
 
 ## Fixes made during QA
 
-1. **Hall of Fame title double-counting:** the League Champion award was included in both the championship points and the other major annual awards count. It is now excluded from the latter, preventing a title from being scored twice.
-2. **ESPN error classification:** non-JSON and structurally unexpected ESPN responses were previously reported as auth_required. They now return invalid_response; actual 401/403 responses remain auth_required.
+1. **Hall of Fame title double-counting:** League Champion is excluded from the other major annual awards count, preventing a title from scoring twice.
+2. **ESPN error classification:** non-JSON and structurally unexpected responses return invalid_response; actual 401/403 responses remain auth_required.
+3. **Canonical manager identity:** the importer now orders ESPN primaryOwner first. Career history and rivalry calculations use that primary owner only, matching Awards/Trophy Case identity and preventing co-manager duplication. Secondary co-managers are not separately credited.
+4. **Provisional annual awards:** annual awards are withheld until a season is final. A season is final when historical, or when every team has a finalRank and no imported matchup is pending. Coverage reports annualAwardsStatus as final, provisional, or unavailable. Weekly awards remain available during an active season.
+5. **Hall of Fame longevity:** only completed seasons count toward the eight-season eligibility threshold and longevity points.
+6. **Unverified playoff appearances:** a non-null playoffSeed no longer grants Hall of Fame points. The importer does not yet verify postseason participation from bracket/playoff matchup data, so playoffAppearances is zero and playoffAppearancesVerified is false until that source exists.
 
 ## Findings still requiring attention before release
 
-1. **Co-manager identity consistency:** the awards/Trophy Case code identifies a team by its first ESPN owner ID, while the career-history endpoint iterates all owner IDs and creates manager records for each. This can produce inconsistent attribution and duplicated manager-vs-manager rivalry results if any team has multiple owners. Define and test a single co-manager policy across both endpoints.
-2. **Historical completeness / current-season awards:** the archive currently computes annual awards from any season response with standings data. If the current season is still in progress, MVP, regular-season champion, points leader, and related annual awards may be presented as final too early. Add explicit season-completion/provisional status.
-3. **Playoff appearance semantics:** HOF points currently count a non-null playoffSeed as a playoff appearance. Confirm ESPN's field semantics for KFC North before treating every non-null seed as proof of actual playoff qualification.
-4. **Weekly expected-wins label:** Unluckiest Manager currently counts a team as an expected win when its score is above the weekly league median. That is a median benchmark, not a probabilistic expected-wins calculation. Rename the metric or implement a genuine expected-wins model and publish its method.
-5. **Custom award persistence:** commissioner awards are stored in browser localStorage. They are not shared across devices or league members and are not protected by commissioner authorization. Keep clearly labeled as local-only until authenticated database persistence exists.
-6. **Draft and playoff data:** the normalized ESPN importer currently returns teams and matchup scores only. It does not import draft picks or a playoff bracket. The approved Draft History and Playoff History features need separate data ingestion and verification.
-7. **Test coverage:** the repository's CI currently runs a production build but has no automated unit/integration tests for award formulas, HOF scoring, owner identity, matchup classification, or archive coverage.
+1. **Playoff data verification remains incomplete:** the importer does not yet identify postseason bracket participation. HOF playoff credit is withheld until a verified bracket/playoff data source is implemented.
+2. **Unluckiest Manager calculation:** the current expectedWins metric counts scores above the weekly league median. That is a median benchmark, not probabilistic expected wins. Rename the metric or implement and document a genuine expected-wins model.
+3. **Custom award persistence:** commissioner awards are stored in browser localStorage. They are not shared across devices or league members and are not protected by commissioner authorization.
+4. **Draft and playoff data:** the normalized importer returns teams and matchup scores only. It does not import draft picks or a playoff bracket. The approved Draft History and Playoff History features need separate data ingestion and verification.
+5. **Test coverage:** CI currently runs a production build but has no automated unit/integration tests for award formulas, HOF scoring, manager identity, matchup classification, or archive coverage.
 
 ## Release gate
 
-Do not merge or publish the expansion until the unresolved data semantics are settled, automated tests are added for calculations and identity, the exact final commit passes the production build, and the latest Netlify preview is manually checked on desktop and mobile. Keep the existing production branch unchanged until the preview is approved.
+Do not merge or publish the expansion until automated tests are added for calculations and identity, the exact final commit passes the production build, playoff data semantics are verified, and the latest Netlify preview is manually checked on desktop and mobile. The latest code-fix commits have not yet produced a CI status run; the prior successful build was on an earlier commit and does not verify these changes. Keep the existing production branch unchanged until the preview is approved.
