@@ -47,6 +47,15 @@ QA date: 2026-12-16
 - Visual transcription still deserves a final league review, especially spellings and any glare-obscured tiles. The source board is the authority; ambiguous names must be corrected against the original photo/league confirmation rather than inferred.
 - 2019–2025 ESPN player-name resolution remains a separate verification task. 2024 remains an ESPN-only reconstruction because league-owned records were not retained.
 
+## Draft completeness audit added (2026-12-16)
+
+- The Draft History API now calculates expected picks from team count × highest observed round and checks every round from round 1 through that highest round, including entirely missing rounds.
+- It reports missing and duplicate overall pick numbers, incomplete rounds, unresolved manager assignments, unresolved player names, and (for 2026) how many of the 150 photographed selections were mapped to ESPN pick slots.
+- The Draft History screen displays these audit results and per-round pick counts for the selected season.
+- These are structural checks against the imported data, not proof that every historical player name or manager assignment matches an original league record. The ESPN endpoint must still run successfully for each season before season-specific counts can be reported.
+- The 2026 board transcription contains 10 manager columns × 15 rounds = 150 selections. Its overlay still relies on ESPN's round-one team sequence to map the board columns to team IDs; the integrity panel will expose if fewer than 150 slots were mapped.
+- Latest code changes are committed to the feature branch. Build status for the latest commit must be checked independently; earlier successful builds do not certify later commits.
+
 ## Release gate
 
 Do not merge or publish the expansion until automated tests are added for calculations and identity, the exact final commit passes the production build, playoff data semantics are verified, and the latest Netlify preview is manually checked on desktop and mobile. The latest code-fix commits have not yet produced a CI status run; the prior successful build was on an earlier commit and does not verify these changes. Keep the existing production branch unchanged until the preview is approved.
