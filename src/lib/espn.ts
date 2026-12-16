@@ -113,7 +113,7 @@ export async function getLeagueSeason(leagueId: number, season: number, leagueNa
     ties: Number(t.record?.overall?.ties ?? 0),
     pointsFor: Number(t.record?.overall?.pointsFor ?? 0),
     pointsAgainst: Number(t.record?.overall?.pointsAgainst ?? 0),
-    playoffSeed: t.playoffSeed, finalRank: t.finalRank
+    playoffSeed: t.playoffSeed, finalRank: t.finalRank ?? t.rankCalculatedFinal ?? t.rankFinal
   }));
   const matchups: EspnMatchup[] = (data.schedule || []).map((m: any, index: number) => {
     const home = Number(m.home?.totalPoints ?? m.home?.totalPointsLive ?? 0);
