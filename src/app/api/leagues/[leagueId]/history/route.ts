@@ -9,17 +9,17 @@ export async function GET(_request: Request, context: { params: Promise<{ league
   const leagueId = Number(raw);
   if (!/^\\d+$/.test(raw) || !Number.isSafeInteger(leagueId) || leagueId <= 0)
     return NextResponse.json({ error: "A valid numeric ESPN league ID is required." }, { status: 400 });
-  const coverage: any[] = [];
-  const seasons: any[] = [];
-  for (let year = 2019; year <= 2026; year += 1) {
+  const results = await Promise.all(Array.from({ length: 8 }, async (_, index) => {
+    const year = 2019 + index;
     try {
       const season = await getLeagueSeason(leagueId, year, leagueId === 91558362 ? "KFC North" : "Fantasy League");
-      coverage.push({ year, status: season.status, warning: season.warnings[0] || "" });
-      if (season.status === "ok") seasons.push(season);
+      return { year, season, coverage: { year, status: season.status, warning: season.warnings[0] || "" } };
     } catch (error) {
-      coverage.push({ year, status: "upstream_error", warning: error instanceof Error ? error.message : "Request failed" });
+      return { year, season: null, coverage: { year, status: "upstream_error", warning: error instanceof Error ? error.message : "Request failed" } };
     }
-  }
+  }));
+  const coverage = results.map(result => result.coverage);
+  const seasons = results.flatMap(result => result.season?.status === "ok" ? [result.season] : []);
   const managers = new Map<string, any>();
   const teamOwners = new Map<string, string[]>();
   for (const season of seasons) {
