@@ -2,10 +2,10 @@
 import { useEffect, useMemo, useState } from "react";
 
 type Team = { id:number; name:string; abbrev?:string; logo?:string; ownerName?:string; ownerIds:string[]; wins:number; losses:number; ties:number; pointsFor:number; pointsAgainst:number; playoffSeed?:number; finalRank?:number };
-type Matchup = { id:number; week:number; homeTeamId:number; awayTeamId:number; homeScore:number; awayScore:number; winner:"HOME"|"AWAY"|"TIE"|"PENDING" };
+type Matchup = { id:number; week:number; homeTeamId:number; awayTeamId:number; homeScore:number; awayScore:number; winner:"HOME"|"AWAY"|"TIE"|"PENDING"; homeProjectedPoints?:number; awayProjectedPoints?:number; homeTopProjectedPlayer?:{name:string;points:number}|null; awayTopProjectedPlayer?:{name:string;points:number}|null };
 type League = { name?:string; season:number; status:string; warnings:string[]; teams:Team[]; matchups:Matchup[]; rankings:any[]; fetchedAt?:string };
 type Snapshot = { team:Team; wins:number; losses:number; ties:number; pf:number; pa:number; score:number; rank:number; movement:number|null; explanation:string };
-const nav=["HOME","POWER RANKINGS","TEAMS","HISTORY","RECORD BOOK","DRAFT HISTORY","PLAYOFF HISTORY","CHAMPIONS CORNER","AWARDS","STATISTICS"];
+const nav=["HOME","WEEKLY HUDDLE","POWER RANKINGS","TEAMS","HISTORY","RECORD BOOK","DRAFT HISTORY","PLAYOFF HISTORY","CHAMPIONS CORNER","AWARDS","STATISTICS"];
 const years=Array.from({length:8},(_,i)=>2019+i);
 const fmt=(n:number)=>n.toFixed(1);
 function buildWeeklyRankings(teams:Team[], matchups:Matchup[], throughWeek:number):Snapshot[]{
@@ -52,13 +52,13 @@ export default function Home(){
   const [draftPlayoffError,setDraftPlayoffError]=useState("");
 
   useEffect(()=>{let live=true;setLoading(true);setError("");setData(null);
-    fetch(`/api/leagues/${encodeURIComponent(leagueId)}/${season}`)
+    fetch(`/api/leagues/${encodeURIComponent(leagueId)}/${season}?week=${selectedWeek}`)
       .then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.warnings?.join(" ")||d.error||"ESPN data unavailable");return d})
-      .then(d=>{if(live){setData(d);setSelectedWeek(1);setSelectedTeamId(null);}})
+      .then(d=>{if(live){setData(d);setSelectedTeamId(null);}})
       .catch(e=>{if(live)setError(e.message)})
       .finally(()=>{if(live)setLoading(false)});
     return()=>{live=false};
-  },[leagueId,season]);
+  },[leagueId,season,selectedWeek]);
   useEffect(()=>{if(tab!=="HISTORY")return;let live=true;setHistoryLoading(true);setHistoryError("");setHistory(null);
     (async()=>{const seasons:any[]=[];for(let start=2019;start<=2026;start+=2){const batch=await Promise.all([start,start+1].filter(y=>y<=2026).map(async year=>{try{const r=await fetch(`/api/leagues/${encodeURIComponent(leagueId)}/${year}`);const d=await r.json();return {...d,year,status:d.status||(r.ok?"ok":"upstream_error"),teamCount:d.teams?.length||0,matchupCount:d.matchups?.length||0};}catch(e){return {year,status:"upstream_error",teamCount:0,matchupCount:0,warnings:[e instanceof Error?e.message:"Request failed"]};}}));seasons.push(...batch);if(!live)return;}if(live)setHistory({availableSeasons:seasons.filter(s=>s.status==="ok").length,totalSeasons:8,seasons});})().catch(e=>{if(live)setHistoryError(e instanceof Error?e.message:"Historical archive unavailable")}).finally(()=>{if(live)setHistoryLoading(false)});
     return()=>{live=false};
@@ -83,9 +83,20 @@ export default function Home(){
   const biggestSlide=[...rankedWithMovement].sort((a,b)=>(a.movement??0)-(b.movement??0))[0];
   const selectedTeam=teams.find(t=>t.id===selectedTeamId)||null;
   const teamGames=selectedTeam?matchups.filter(m=>m.homeTeamId===selectedTeam.id||m.awayTeamId===selectedTeam.id).sort((a,b)=>a.week-b.week):[];
+  const weeklyMatchups=matchups.filter(m=>m.week===selectedWeek&&m.homeTeamId>0&&m.awayTeamId>0).map(m=>{
+    const home=teams.find(t=>t.id===m.homeTeamId);const away=teams.find(t=>t.id===m.awayTeamId);
+    const hp=m.homeProjectedPoints;const ap=m.awayProjectedPoints;const hasProjection=typeof hp==="number"&&hp>0&&typeof ap==="number"&&ap>0;
+    const homeAvg=home?home.pointsFor/Math.max(1,home.wins+home.losses+home.ties):0;const awayAvg=away?away.pointsFor/Math.max(1,away.wins+away.losses+away.ties):0;
+    const projectionGap=hasProjection?hp!-ap!:0;const formGap=homeAvg-awayAvg;const modelGap=projectionGap*.8+formGap*.2;
+    const homeProbability=hasProjection?Math.max(5,Math.min(95,Math.round(50+modelGap*1.15))):null;
+    return {...m,home,away,hasProjection,homeProbability,predictedWinner:homeProbability===null?null:homeProbability>=50?"HOME":"AWAY",reason:hasProjection?Math.abs(projectionGap).toFixed(1)+" projected-point edge, adjusted for season scoring average ("+Math.abs(formGap).toFixed(1)+" points).":"ESPN has not supplied projections for both teams, so no winner prediction is published."};
+  });
+  const completedWeekly=weeklyMatchups.filter(m=>m.winner!=="PENDING");
+  const closestWeekly=completedWeekly.slice().sort((a,b)=>Math.abs(a.homeScore-a.awayScore)-Math.abs(b.homeScore-b.awayScore))[0];
+  const highestScorer=completedWeekly.flatMap(m=>[{team:m.home,score:m.homeScore},{team:m.away,score:m.awayScore}]).sort((a,b)=>b.score-a.score)[0];
   const displayName=data?.name||(leagueId==="91558362"?"KFC North":"Fantasy League");
   const nameParts=displayName.split(" ");const nameLead=nameParts.slice(0,-1).join(" ")||displayName;const nameAccent=nameParts.length>1?nameParts[nameParts.length-1]:"";
-  const pages:Record<string,string>={"HOME":"League dashboard","POWER RANKINGS":"Power rankings","TEAMS":"League teams","HISTORY":"Season archive","RECORD BOOK":"All-time record book","DRAFT HISTORY":"Draft history","PLAYOFF HISTORY":"Playoff history","CHAMPIONS CORNER":"League champions","AWARDS":"Awards & Hall of Fame","STATISTICS":"League statistics"};
+  const pages:Record<string,string>={"HOME":"League dashboard","WEEKLY HUDDLE":"Weekly Huddle","POWER RANKINGS":"Power rankings","TEAMS":"League teams","HISTORY":"Season archive","RECORD BOOK":"All-time record book","DRAFT HISTORY":"Draft history","PLAYOFF HISTORY":"Playoff history","CHAMPIONS CORNER":"League champions","AWARDS":"Awards & Hall of Fame","STATISTICS":"League statistics"};
   return <main className="shell">
     <header className="top"><div><div className="brand">{nameLead} <span>{nameAccent}</span></div><div className="tag">FANTASY FOOTBALL LEAGUE</div></div><div className="tag">LEAGUE ID {leagueId}</div></header>
     <nav className="nav">{nav.map(n=><a href="#" key={n} className={tab===n?"active":""} onClick={e=>{e.preventDefault();setTab(n);setSelectedTeamId(null)}}>{n}</a>)}</nav>
@@ -101,6 +112,18 @@ export default function Home(){
       <div className="grid" style={{marginTop:16}}><section className="panel"><h2>Standings</h2><table><thead><tr><th>TEAM</th><th>W-L-T</th><th>PF</th><th>PA</th></tr></thead><tbody>{teams.map(t=><tr key={t.id}><td><b>{t.name}</b></td><td>{t.wins}-{t.losses}-{t.ties}</td><td>{fmt(t.pointsFor)}</td><td>{fmt(t.pointsAgainst)}</td></tr>)}</tbody></table></section><section className="panel"><h2>Power index</h2><table><thead><tr><th>#</th><th>TEAM</th><th>SCORE</th></tr></thead><tbody>{rankings.map(t=><tr key={t.id}><td>{t.rank}</td><td>{t.name}</td><td><b>{t.score}</b></td></tr>)}</tbody></table></section></div>
       <section className="panel"><h2>Matchup schedule</h2><div className="pad muted">Imported {matchups.length} matchup records. Select Power Rankings to explore weekly performance.</div></section>
     </>}
+    {data?.status==="ok"&&!loading&&tab==="WEEKLY HUDDLE"&&<section className="panel">
+      <h2>The Weekly Huddle · Week {selectedWeek}</h2>
+      <div className="pad controls"><label>Matchup week <select value={selectedWeek} onChange={e=>setSelectedWeek(Number(e.target.value))}>{Array.from(new Set(matchups.map(m=>m.week).filter(w=>w>0))).sort((a,b)=>a-b).map(w=><option key={w} value={w}>Week {w}</option>)}</select></label><span className="muted">ESPN projections appear when available. Predictions are estimates, not guarantees.</span></div>
+      <div className="cards"><article className="card"><b>{weeklyMatchups.length}</b><span className="muted">MATCHUPS THIS WEEK</span></article><article className="card"><b>{completedWeekly.length}</b><span className="muted">COMPLETED</span></article><article className="card"><b>{highestScorer?.team?.name||"—"}</b><span className="muted">WEEK TOP SCORER{highestScorer?" · "+fmt(highestScorer.score):""}</span></article><article className="card"><b>{closestWeekly?Math.abs(closestWeekly.homeScore-closestWeekly.awayScore).toFixed(1)+" pts":"—"}</b><span className="muted">CLOSEST FINAL</span></article></div>
+      {weeklyMatchups.length===0?<div className="pad muted">No matchups were returned for this week.</div>:<div className="cards matchup-cards">{weeklyMatchups.map(m=><article className="card matchup-card" key={m.id}>
+        <div className="eyebrow">WEEK {m.week} · {m.winner==="PENDING"?"UPCOMING / LIVE":"FINAL"}</div>
+        <div className="matchup-sides"><div><b>{m.home?.name||"Home team"}</b><strong>{m.winner==="PENDING"?"—":fmt(m.homeScore)}</strong><small>{m.home?.ownerName||"Manager"}</small><small>{m.hasProjection?"Projected "+fmt(m.homeProjectedPoints!):"Projection unavailable"}</small>{m.homeTopProjectedPlayer&&<small>Top projection: {m.homeTopProjectedPlayer.name} · {fmt(m.homeTopProjectedPlayer.points)}</small>}</div><div className="matchup-vs">VS</div><div><b>{m.away?.name||"Away team"}</b><strong>{m.winner==="PENDING"?"—":fmt(m.awayScore)}</strong><small>{m.away?.ownerName||"Manager"}</small><small>{m.hasProjection?"Projected "+fmt(m.awayProjectedPoints!):"Projection unavailable"}</small>{m.awayTopProjectedPlayer&&<small>Top projection: {m.awayTopProjectedPlayer.name} · {fmt(m.awayTopProjectedPlayer.points)}</small>}</div></div>
+        <div className="prediction"><b>{m.predictedWinner===null?"Prediction unavailable":"Model pick: "+(m.predictedWinner==="HOME"?m.home?.name:m.away?.name)}</b>{m.homeProbability!==null&&<span>{m.homeProbability}% home win probability</span>}<small>{m.reason}</small></div>
+      </article>)}</div>}
+      <div className="editorial pad"><div className="editorial-kicker">THE WEEKLY RECAP</div><h3>{completedWeekly.length?"Week "+selectedWeek+": the story so far":"The week is waiting to unfold"}</h3><p className="muted">{highestScorer?highestScorer.team?.name+" leads the scoring report with "+fmt(highestScorer.score)+" points.":"Once matchups are final, the recap will highlight the week’s top scorer."} {closestWeekly?"The closest finish was "+closestWeekly.home?.name+" vs "+closestWeekly.away?.name+", decided by "+Math.abs(closestWeekly.homeScore-closestWeekly.awayScore).toFixed(1)+" points.":"A closest-game headline will appear when final scores are available."}</p></div>
+      <div className="pad muted">Prediction model v1: 80% ESPN projected-score differential and 20% season points-per-game differential. Win probability is a heuristic, not a calibrated betting probability.</div>
+    </section>}
     {data?.status==="ok"&&!loading&&tab==="POWER RANKINGS"&&<section className="panel">
       <h2>Weekly power rankings · {season}</h2>
       <div className="pad controls"><label>Rankings through week <select value={currentWeek} onChange={e=>setSelectedWeek(Number(e.target.value))}>{weeks.map(w=><option key={w} value={w}>Week {w}</option>)}</select></label><div className="muted">Based on completed matchups through the selected week.</div></div>
