@@ -95,7 +95,13 @@ export async function getLeagueSeason(leagueId: number, season: number, leagueNa
     return { ...base, status: "upstream_error", teams: [], matchups: [], warnings: [`ESPN returned HTTP ${result.diagnostic.httpStatus}. ${JSON.stringify(result.diagnostic)}`] };
 
   const data = result.data as any;
-  const memberNames = new Map<string, string>((data.members || []).map((member: any) => {\n    const legalName = [member.firstName, member.lastName].filter((part: any) => typeof part === "string" && part.trim()).join(" ").trim();\n    const displayName = typeof member.displayName === "string" ? member.displayName.trim() : "";\n    // ESPN displayName is frequently an account handle (for example, espn04016235).\n    // Prefer the person name fields whenever ESPN supplies them.\n    return [String(member.id), legalName || displayName];\n  }));
+  const memberNames = new Map<string, string>((data.members || []).map((member: any) => {
+    const legalName = [member.firstName, member.lastName].filter((part: any) => typeof part === "string" && part.trim()).join(" ").trim();
+    const displayName = typeof member.displayName === "string" ? member.displayName.trim() : "";
+    // ESPN displayName is frequently an account handle (for example, espn04016235).
+    // Prefer the person name fields whenever ESPN supplies them.
+    return [String(member.id), legalName || displayName];
+  }));
   const teams: EspnTeam[] = (data.teams || []).map((t: any) => ({
     id: Number(t.id),
     ownerIds: (t.owners || (t.primaryOwner ? [t.primaryOwner] : [])).map((owner: any) => String(owner)),
