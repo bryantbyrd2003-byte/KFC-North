@@ -127,12 +127,13 @@ export async function getLeagueSeason(leagueId: number, season: number, leagueNa
   const matchups: EspnMatchup[] = (data.schedule || []).map((m: any, index: number) => {
     const home = Number(m.home?.totalPoints ?? m.home?.totalPointsLive ?? 0);
     const away = Number(m.away?.totalPoints ?? m.away?.totalPointsLive ?? 0);
-    const completed = m.winner !== undefined || m.home?.totalPoints !== undefined && m.away?.totalPoints !== undefined;
+    const espnWinner = String(m.winner || "").toUpperCase();
+    const winner = espnWinner === "HOME" || espnWinner === "AWAY" || espnWinner === "TIE" ? espnWinner : "PENDING";
     return {
       id: Number(m.id ?? index + 1), week: Number(m.matchupPeriodId ?? m.scoringPeriodId ?? 0),
       homeTeamId: Number(m.home?.teamId ?? 0), awayTeamId: Number(m.away?.teamId ?? 0),
       homeScore: home, awayScore: away,
-      winner: !completed ? "PENDING" : home === away ? "TIE" : home > away ? "HOME" : "AWAY",
+      winner,
       playoffTierType: typeof m.playoffTierType === "string" ? m.playoffTierType : undefined
     };
   });
@@ -151,7 +152,12 @@ export async function getLeagueSeason(leagueId: number, season: number, leagueNa
       });
       if (playerResponse.ok) {
         const playerRows = await playerResponse.json();
-        if (Array.isArray(playerRows)) playerNames = new Map(playerRows.map((p: any) => [Number(p.id), String(p.fullName || p.player?.fullName || "")]).filter((entry: any[]) => entry[1]));
+        if (Array.isArray(playerRows)) {
+          const entries: [number, string][] = playerRows
+            .map((p: any) => [Number(p.id), String(p.fullName || p.player?.fullName || "")] as [number, string])
+            .filter((entry: [number, string]) => entry[1].length > 0);
+          playerNames = new Map<number, string>(entries);
+        }
       }
     } catch { /* Player labels are optional; draft picks remain usable by ID. */ }
   }
