@@ -38,6 +38,15 @@ QA date: 2026-12-16
 - **Not yet verified against live KFC North responses:** this environment cannot call the ESPN API directly or run the site's server with its ESPN credentials. The code changes are committed to the feature branch, but the actual 2019–2025 resolved-name totals and any remaining unresolved IDs still need to be checked in the branch preview/runtime.
 - Latest change is on `feature/kfc-north-expansion`; no production deploy or merge was made. The latest commit has no associated GitHub Actions push run, so build status remains unverified.
 
+## 2026 in-person draft board received (2026-12-16)
+
+- League supplied three photographs of the in-person draft board dated 2026-08-29.
+- Transcribed all 10 manager columns and 15 rounds (150 selections) into `src/lib/manualDraft2026.ts`.
+- For the 2026 KFC North archive, the API overlays the photographed player selections by manager/round while retaining ESPN's existing pick sequence and team IDs. The round-one ESPN pick order anchors the board's manager columns to ESPN team IDs.
+- The API identifies the 2026 player source as `in_person_draft_board_photo`; 2026 is no longer dependent on ESPN player-name lookup.
+- Visual transcription still deserves a final league review, especially spellings and any glare-obscured tiles. The source board is the authority; ambiguous names must be corrected against the original photo/league confirmation rather than inferred.
+- 2019–2025 ESPN player-name resolution remains a separate verification task. 2024 remains an ESPN-only reconstruction because league-owned records were not retained.
+
 ## Release gate
 
 Do not merge or publish the expansion until automated tests are added for calculations and identity, the exact final commit passes the production build, playoff data semantics are verified, and the latest Netlify preview is manually checked on desktop and mobile. The latest code-fix commits have not yet produced a CI status run; the prior successful build was on an earlier commit and does not verify these changes. Keep the existing production branch unchanged until the preview is approved.
