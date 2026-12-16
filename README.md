@@ -46,3 +46,5 @@ The power-ranking formula is provisional and needs calibration against actual le
 - Trophy Case: manager profiles are linked by ESPN owner ID and include career awards, championships, aggregate record/scoring, team-name history by season, and season-by-season records.
 - Commissioner-selected custom awards can currently be added and removed in the browser. They are stored in that browser's local storage, not shared across devices or league members yet. The SQL schema includes a `league_awards` table for the future authenticated/database-backed version.
 - No award is generated for a season with no usable results. Unavailable seasons and unconfirmed champions are left blank rather than inferred.
+
+The build workflow runs `npm install` and `npm run build` on pushes to `main` and `feature/**` branches.
