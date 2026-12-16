@@ -23,6 +23,25 @@ export type LeagueSeason = {
 
 const BASE = "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl";
 
+// League-confirmed identity aliases. ESPN member IDs are the stable key;
+// team names and ESPN display handles can change between seasons.
+const MANAGER_ALIASES: Record<string, string> = {
+  "espn04016235": "Hunter",
+  "espn61175746": "Bryant",
+  "Team Goal Line": "Trevor Duvall",
+  "ESPNFAN5377878197": "Braden",
+  "espn94965735": "Trevor Milligan"
+};
+
+function managerName(member: any): string {
+  const id = String(member.id ?? "");
+  const handle = String(member.displayName ?? "");
+  const legalName = [member.firstName, member.lastName]
+    .filter((part: any) => typeof part === "string" && part.trim())
+    .join(" ").trim();
+  return MANAGER_ALIASES[id] || MANAGER_ALIASES[handle] || legalName || handle;
+}
+
 function cookieHeader() {
   const parts: string[] = [];
   if (process.env.ESPN_SWID) parts.push(`SWID=${process.env.ESPN_SWID}`);
@@ -105,11 +124,8 @@ export async function getLeagueSeason(leagueId: number, season: number, leagueNa
 
   const data = result.data as any;
   const memberNames = new Map<string, string>((data.members || []).map((member: any) => {
-    const legalName = [member.firstName, member.lastName].filter((part: any) => typeof part === "string" && part.trim()).join(" ").trim();
-    const displayName = typeof member.displayName === "string" ? member.displayName.trim() : "";
-    // ESPN displayName is frequently an account handle (for example, espn04016235).
-    // Prefer the person name fields whenever ESPN supplies them.
-    return [String(member.id), legalName || displayName];
+    // Prefer league-confirmed aliases, then ESPN's legal name, then its handle.
+    return [String(member.id), managerName(member)];
   }));
   const teams: EspnTeam[] = (data.teams || []).map((t: any) => ({
     id: Number(t.id),
