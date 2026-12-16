@@ -9,7 +9,7 @@ export type EspnMatchup = {
 };
 export type LeagueSeason = {
   leagueId: number; season: number; name: string;
-  status: "ok" | "auth_required" | "not_found" | "upstream_error";
+  status: "ok" | "auth_required" | "invalid_response" | "not_found" | "upstream_error";
   endpoint: string; teams: EspnTeam[]; matchups: EspnMatchup[];
   fetchedAt: string; warnings: string[];
 };
@@ -80,14 +80,16 @@ export async function getLeagueSeason(leagueId: number, season: number, leagueNa
   }
   const base = { leagueId, season, name: leagueName, endpoint, fetchedAt: new Date().toISOString() };
 
-  if (result.kind === "auth" || result.kind === "non_json" || result.kind === "hollow") {
+  if (result.kind === "auth") {
     const detail = JSON.stringify(result.diagnostic);
-    const message = result.kind === "auth"
-      ? "ESPN denied the request. "
-      : result.kind === "non_json"
-        ? "ESPN returned a non-JSON page instead of league data. "
-        : "ESPN returned JSON, but its structure did not match the expected league response. ";
-    return { ...base, status: "auth_required", teams: [], matchups: [], warnings: [message + detail] };
+    return { ...base, status: "auth_required", teams: [], matchups: [], warnings: ["ESPN denied the request. " + detail] };
+  }
+  if (result.kind === "non_json" || result.kind === "hollow") {
+    const detail = JSON.stringify(result.diagnostic);
+    const message = result.kind === "non_json"
+      ? "ESPN returned a non-JSON page instead of league data. "
+      : "ESPN returned JSON, but its structure did not match the expected league response. ";
+    return { ...base, status: "invalid_response", teams: [], matchups: [], warnings: [message + detail] };
   }
   if (result.kind === "missing")
     return { ...base, status: "not_found", teams: [], matchups: [], warnings: ["ESPN returned HTTP 404 for this season."] };
