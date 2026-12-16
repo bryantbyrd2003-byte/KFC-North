@@ -56,7 +56,7 @@ export async function GET(_request: Request, context: { params: Promise<{ league
     };
     for (const team of teams) {
       const key = managerIdFor(team);
-      const row = managerMap.get(key) || { id: key, name: managerFor(team), teamNames: new Set<string>(), awards: [], championships: 0, wins: 0, losses: 0, ties: 0, pointsFor: 0, pointsAgainst: 0, seasons: new Set<number>() };
+      const row = managerMap.get(key) || { id: key, name: managerFor(team), teamNames: new Set<string>(), teamNameSeasons: new Map<string, Set<number>>(), seasonRecords: [], awards: [], championships: 0, wins: 0, losses: 0, ties: 0, pointsFor: 0, pointsAgainst: 0, seasons: new Set<number>() };
       if (managerFor(team) !== "Manager name unavailable") row.name = managerFor(team);
       row.teamNames.add(team.name);
       const nameSeasons = row.teamNameSeasons.get(team.name) || new Set<number>(); nameSeasons.add(year); row.teamNameSeasons.set(team.name, nameSeasons);
