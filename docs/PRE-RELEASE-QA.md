@@ -56,6 +56,15 @@ QA date: 2026-12-16
 - The 2026 board transcription contains 10 manager columns × 15 rounds = 150 selections. Its overlay still relies on ESPN's round-one team sequence to map the board columns to team IDs; the integrity panel will expose if fewer than 150 slots were mapped.
 - Latest code changes are committed to the feature branch. Build status for the latest commit must be checked independently; earlier successful builds do not certify later commits.
 
+## Weekly Huddle / matchup projections (2026-12-16)
+
+- Added a Weekly Huddle navigation section with week selection, matchup cards, live/final scores, ESPN team projected totals when returned, highest projected player per side when player-level weekly projection data is available, weekly top scorer, closest completed matchup, and a short recap summary.
+- Added ESPN `mScoreboard` and `mLiveScoring` views to the league request and passes the selected week as `scoringPeriodId`.
+- Prediction model v1 is a transparent heuristic: 60% ESPN projected-score differential, 20% last-three-week scoring form, 15% season points-per-game, 5% head-to-head record. The model withholds a pick if either side lacks a usable ESPN projection. Win probability is explicitly labeled a heuristic, not a calibrated probability.
+- ESPN projections may be unavailable for future weeks or outside active scoring windows. The UI must show “Projection unavailable” and withhold predictions rather than substitute invented numbers.
+- **Verification outstanding:** live ESPN payload shape, projection availability, and top-player resolution must be confirmed in Netlify runtime; run a build on the latest commit. Historical scoring periods may not expose roster projections.
+- This is a first implementation. It does not yet include editorially rich upset narratives, weekly player performance breakdowns, or historical prediction accuracy tracking.
+
 ## Release gate
 
 Do not merge or publish the expansion until automated tests are added for calculations and identity, the exact final commit passes the production build, playoff data semantics are verified, and the latest Netlify preview is manually checked on desktop and mobile. The latest code-fix commits have not yet produced a CI status run; the prior successful build was on an earlier commit and does not verify these changes. Keep the existing production branch unchanged until the preview is approved.
