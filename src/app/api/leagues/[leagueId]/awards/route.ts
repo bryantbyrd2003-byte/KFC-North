@@ -75,6 +75,17 @@ export async function GET(_request: Request, context: { params: Promise<{ league
       add(`annual-${year}-mvp`, "League MVP", mvp, `Best all-around regular-season profile: 45% winning percentage, 45% points scored, 10% point differential. Composite score ${mvpScores[teams.indexOf(mvp)].toFixed(1)}.`);
       const regular = [...teams].sort((a: any, b: any) => pct(b) - pct(a) || b.wins - a.wins || b.pointsFor - a.pointsFor)[0];
       add(`annual-${year}-regular`, "Regular Season Champion", regular, `Best regular-season winning percentage; tiebreakers are wins, then points scored. Record ${regular.wins}-${regular.losses}-${regular.ties}.`);
+      const breakoutCandidates = teams.map((team: any) => {
+        const history = managerMap.get(managerIdFor(team));
+        const prior = history?.seasonRecords?.find((record: any) => record.year === year - 1);
+        if (!prior) return null;
+        const oldPct = (prior.wins + prior.ties * 0.5) / Math.max(1, prior.wins + prior.losses + prior.ties);
+        return { team, improvement: pct(team) - oldPct, oldPct, newPct: pct(team) };
+      }).filter(Boolean).sort((a: any, b: any) => b.improvement - a.improvement)[0] as any;
+      if (breakoutCandidates && breakoutCandidates.improvement > 0)
+        add(`annual-${year}-breakout`, "Biggest Breakout Season", breakoutCandidates.team,
+          `Winning percentage improved from ${(breakoutCandidates.oldPct * 100).toFixed(1)}% in ${year - 1} to ${(breakoutCandidates.newPct * 100).toFixed(1)}% in ${year}.`);
+
       const scorer = [...teams].sort((a: any, b: any) => b.pointsFor - a.pointsFor)[0];
       add(`annual-${year}-points`, "Most Points Scored", scorer, `${scorer.pointsFor.toFixed(1)} regular-season points scored.`);
       const champion = teams.find((t: any) => Number(t.finalRank) === 1);
