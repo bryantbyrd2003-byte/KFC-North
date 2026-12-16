@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 type Award = {
   id: string; year: number; category: "annual" | "weekly" | "fun";
-  title: string; recipient: string; managerId: string;
+  title: string; recipient: string; managerId: string; week?: number;
   teamName: string; detail: string; source: string;
 };
 const pct = (t: any) => (t.wins + t.losses + t.ties)
@@ -53,14 +53,14 @@ export async function GET(_request: Request, context: { params: Promise<{ league
       const raw = team.ownerName?.trim() || "";
       return managerNameAliases[raw.toLowerCase()] || raw || "Manager name unavailable";
     };
-    const add = (id: string, title: string, team: any, detail: string, category: "annual" | "weekly" | "fun" = "annual") => {
-      awards.push({ id, year, category, title, recipient: managerFor(team), managerId: managerIdFor(team), teamName: team.name, detail, source: "ESPN season and matchup data" });
+    const add = (id: string, title: string, team: any, detail: string, category: "annual" | "weekly" | "fun" = "annual", week?: number) => {
+      awards.push({ id, year, category, title, recipient: managerFor(team), managerId: managerIdFor(team), week, teamName: team.name, detail, source: "ESPN season and matchup data" });
       const key = managerIdFor(team);
       const row = managerMap.get(key) || { id: key, name: managerFor(team), teamNames: new Set<string>(), teamNameSeasons: new Map<string, Set<number>>(), seasonRecords: [], awards: [], championships: 0, wins: 0, losses: 0, ties: 0, pointsFor: 0, pointsAgainst: 0, seasons: new Set<number>() };
       if (managerFor(team) !== "Manager name unavailable") row.name = managerFor(team);
       row.teamNames.add(team.name);
       const awardNameSeasons = row.teamNameSeasons.get(team.name) || new Set<number>(); awardNameSeasons.add(year); row.teamNameSeasons.set(team.name, awardNameSeasons);
-      row.awards.push({ year, title, category, detail });
+      row.awards.push({ year, title, category, week, detail });
       if (title === "League Champion") row.championships++;
       managerMap.set(key, row);
     };
@@ -137,11 +137,11 @@ export async function GET(_request: Request, context: { params: Promise<{ league
       const blowout = [...performances].sort((a, b) => b.margin - a.margin)[0];
       const heartbreak = performances.filter(p => !p.won && p.margin < 0).sort((a, b) => b.margin - a.margin)[0];
       const lucky = performances.filter(p => p.won).sort((a, b) => a.score - b.score)[0];
-      if (high) add(`weekly-${year}-${week}-team`, `Team of the Week · Week ${week}`, high.team, `${high.score.toFixed(1)} points scored.`, "weekly");
-      if (low) add(`weekly-${year}-${week}-disaster`, `Disaster of the Week · Week ${week}`, low.team, `${low.score.toFixed(1)} points scored, the lowest completed team score that week.`, "weekly");
-      if (blowout && blowout.margin > 0) add(`weekly-${year}-${week}-beatdown`, `Beatdown of the Week · Week ${week}`, blowout.team, `Won by ${blowout.margin.toFixed(1)} points over ${blowout.opponent.name}.`, "weekly");
-      if (heartbreak) add(`weekly-${year}-${week}-heartbreaker`, `Heartbreaker · Week ${week}`, heartbreak.team, `Lost by just ${Math.abs(heartbreak.margin).toFixed(1)} points to ${heartbreak.opponent.name}.`, "weekly");
-      if (lucky) add("weekly-" + year + "-" + week + "-lucky", "Lucky Duck · Week " + week, lucky.team, "Won with " + lucky.score.toFixed(1) + " points, the lowest winning score that week.", "weekly");
+      if (high) add(`weekly-${year}-${week}-team`, "Team of the Week", high.team, `${high.score.toFixed(1)} points scored.`, "weekly", week);
+      if (low) add(`weekly-${year}-${week}-disaster`, "Disaster of the Week", low.team, `${low.score.toFixed(1)} points scored, the lowest completed team score that week.`, "weekly", week);
+      if (blowout && blowout.margin > 0) add(`weekly-${year}-${week}-beatdown`, "Beatdown of the Week", blowout.team, `Won by ${blowout.margin.toFixed(1)} points over ${blowout.opponent.name}.`, "weekly", week);
+      if (heartbreak) add(`weekly-${year}-${week}-heartbreaker`, "Heartbreaker", heartbreak.team, `Lost by just ${Math.abs(heartbreak.margin).toFixed(1)} points to ${heartbreak.opponent.name}.`, "weekly", week);
+      if (lucky) add("weekly-" + year + "-" + week + "-lucky", "Lucky Duck of the Week", lucky.team, "Won with " + lucky.score.toFixed(1) + " points, the lowest winning score that week.", "weekly", week);
     }
 
     const unluckiest = teams.map((team: any) => ({ team, stats: weeklyStats.get(Number(team.id)) }))
