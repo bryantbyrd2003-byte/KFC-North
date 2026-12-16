@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getLeagueSeason } from "@/lib/espn";
+import { MANUAL_DRAFT_2026 } from "@/lib/manualDraft2026";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,11 +17,40 @@ export async function GET(_request: Request, context: { params: Promise<{ league
       const season = await getLeagueSeason(leagueId, year, leagueId === 91558362 ? "KFC North" : "Fantasy League");
       if (season.status !== "ok") return { year, status: season.status, warning: season.warnings[0] || "", draft: null, playoff: null };
       const teamById = new Map(season.teams.map(team => [team.id, team]));
-      const picks = season.draft.picks.map(pick => ({
+      let picks = season.draft.picks.map(pick => ({
         ...pick,
         teamName: teamById.get(pick.teamId)?.name || `Team ${pick.teamId}`,
         managerName: teamById.get(pick.teamId)?.ownerName || "Manager unavailable"
       }));
+
+      // The 2026 draft was conducted in person. The league-provided board photo
+      // is authoritative for player-by-manager-by-round; ESPN's already-checked
+      // pick sequence supplies the team IDs for each draft slot.
+      if (year === 2026 && leagueId === 91558362) {
+        const roundOneTeamIds = season.draft.picks
+          .filter(pick => pick.round === 1)
+          .sort((a, b) => a.overallPickNumber - b.overallPickNumber)
+          .map(pick => pick.teamId);
+        if (roundOneTeamIds.length === MANUAL_DRAFT_2026.length) {
+          const managerByTeamId = new Map<number, string>(
+            MANUAL_DRAFT_2026.map((entry, index) => [roundOneTeamIds[index], entry.manager])
+          );
+          const playerByManagerRound = new Map<string, string>();
+          for (const entry of MANUAL_DRAFT_2026) {
+            entry.players.forEach((player, index) => {
+              if (player) playerByManagerRound.set(`${entry.manager}:${index + 1}`, player);
+            });
+          }
+          picks = picks.map(pick => {
+            const manager = managerByTeamId.get(pick.teamId);
+            const playerName = manager ? playerByManagerRound.get(`${manager}:${pick.round}`) : undefined;
+            return playerName
+              ? { ...pick, playerName, playerResolved: true, playerSource: "in_person_draft_board_photo" }
+              : pick;
+          });
+        }
+      }
+
       const postseason = season.matchups.filter(game => {
         const tier = (game.playoffTierType || "").toUpperCase();
         return tier !== "" && tier !== "NONE" && tier !== "0";
@@ -53,6 +83,7 @@ export async function GET(_request: Request, context: { params: Promise<{ league
           drafted: season.draft.drafted, inProgress: season.draft.inProgress,
           completeDate: season.draft.completeDate || null, pickCount: picks.length,
           resolvedPlayerCount: picks.filter(pick => pick.playerResolved).length,
+          playerSource: year === 2026 && leagueId === 91558362 ? "in_person_draft_board_photo" : "espn_player_id_lookup",
           unresolvedPlayerCount: picks.filter(pick => !pick.playerResolved).length, picks
         },
         playoff: {
