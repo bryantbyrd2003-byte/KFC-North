@@ -166,13 +166,12 @@ export async function getLeagueSeason(leagueId: number, season: number, leagueNa
       const playerUrl = new URL(`${BASE}/seasons/${season}/players`);
       playerUrl.searchParams.set("scoringPeriodId", "0");
       playerUrl.searchParams.set("view", "players_wl");
-      playerUrl.searchParams.set("limit", String(batch.length));
       const playerResponse = await fetch(playerUrl, {
         method: "GET",
         headers: {
           Accept: "application/json",
           "User-Agent": "Mozilla/5.0 (compatible; KFCNorthLeagueSite/1.0)",
-          "x-fantasy-filter": JSON.stringify({ players: { filterIds: { value: batch } } }),
+          "x-fantasy-filter": JSON.stringify({ filterIds: { value: batch } }),
           ...(cookieHeader() ? { Cookie: cookieHeader() } : {})
         },
         cache: "no-store",
