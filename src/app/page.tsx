@@ -86,10 +86,18 @@ export default function Home(){
   const weeklyMatchups=matchups.filter(m=>m.week===selectedWeek&&m.homeTeamId>0&&m.awayTeamId>0).map(m=>{
     const home=teams.find(t=>t.id===m.homeTeamId);const away=teams.find(t=>t.id===m.awayTeamId);
     const hp=m.homeProjectedPoints;const ap=m.awayProjectedPoints;const hasProjection=typeof hp==="number"&&hp>0&&typeof ap==="number"&&ap>0;
+    const gamesPlayed=(teamId:number)=>matchups.filter(g=>g.week>0&&g.week<selectedWeek&&g.winner!=="PENDING"&&(g.homeTeamId===teamId||g.awayTeamId===teamId)).sort((a,b)=>b.week-a.week);
+    const recentAverage=(teamId:number)=>{const recent=gamesPlayed(teamId).slice(0,3);return recent.length?recent.reduce((sum,g)=>sum+(g.homeTeamId===teamId?g.homeScore:g.awayScore),0)/recent.length:0;};
     const homeAvg=home?home.pointsFor/Math.max(1,home.wins+home.losses+home.ties):0;const awayAvg=away?away.pointsFor/Math.max(1,away.wins+away.losses+away.ties):0;
-    const projectionGap=hasProjection?hp!-ap!:0;const formGap=homeAvg-awayAvg;const modelGap=projectionGap*.8+formGap*.2;
-    const homeProbability=hasProjection?Math.max(5,Math.min(95,Math.round(50+modelGap*1.15))):null;
-    return {...m,home,away,hasProjection,homeProbability,predictedWinner:homeProbability===null?null:homeProbability>=50?"HOME":"AWAY",reason:hasProjection?Math.abs(projectionGap).toFixed(1)+" projected-point edge, adjusted for season scoring average ("+Math.abs(formGap).toFixed(1)+" points).":"ESPN has not supplied projections for both teams, so no winner prediction is published."};
+    const homeRecent=home?recentAverage(home.id):0;const awayRecent=away?recentAverage(away.id):0;
+    const rivalry=home&&away?matchups.filter(g=>g.winner!=="PENDING"&&((g.homeTeamId===home.id&&g.awayTeamId===away.id)||(g.homeTeamId===away.id&&g.awayTeamId===home.id))):[];
+    const homeH2h=rivalry.reduce((wins,g)=>wins+(g.winner==="TIE"?0.5:(g.winner===(g.homeTeamId===home?.id?"HOME":"AWAY")?1:0)),0);
+    const h2hRate=rivalry.length?homeH2h/rivalry.length:0.5;
+    const projectionGap=hasProjection?hp!-ap!:0;const recentGap=homeRecent-awayRecent;const seasonGap=homeAvg-awayAvg;const h2hGap=(h2hRate-.5)*20;
+    const modelGap=hasProjection?projectionGap*.60+recentGap*.20+seasonGap*.15+h2hGap*.05:0;
+    const homeProbability=hasProjection?Math.max(5,Math.min(95,Math.round(50+modelGap*1.1))):null;
+    const reason=hasProjection?("60% projection edge "+projectionGap.toFixed(1)+" pts; 20% recent-form edge "+recentGap.toFixed(1)+" pts; 15% season-average edge "+seasonGap.toFixed(1)+" pts; 5% head-to-head adjustment "+h2hGap.toFixed(1)+"."):"ESPN has not supplied projections for both teams, so no winner prediction is published.";
+    return {...m,home,away,hasProjection,homeProbability,predictedWinner:homeProbability===null?null:homeProbability>=50?"HOME":"AWAY",reason};
   });
   const completedWeekly=weeklyMatchups.filter(m=>m.winner!=="PENDING");
   const closestWeekly=completedWeekly.slice().sort((a,b)=>Math.abs(a.homeScore-a.awayScore)-Math.abs(b.homeScore-b.awayScore))[0];
@@ -122,7 +130,7 @@ export default function Home(){
         <div className="prediction"><b>{m.predictedWinner===null?"Prediction unavailable":"Model pick: "+(m.predictedWinner==="HOME"?m.home?.name:m.away?.name)}</b>{m.homeProbability!==null&&<span>{m.homeProbability}% home win probability</span>}<small>{m.reason}</small></div>
       </article>)}</div>}
       <div className="editorial pad"><div className="editorial-kicker">THE WEEKLY RECAP</div><h3>{completedWeekly.length?"Week "+selectedWeek+": the story so far":"The week is waiting to unfold"}</h3><p className="muted">{highestScorer?highestScorer.team?.name+" leads the scoring report with "+fmt(highestScorer.score)+" points.":"Once matchups are final, the recap will highlight the week’s top scorer."} {closestWeekly?"The closest finish was "+closestWeekly.home?.name+" vs "+closestWeekly.away?.name+", decided by "+Math.abs(closestWeekly.homeScore-closestWeekly.awayScore).toFixed(1)+" points.":"A closest-game headline will appear when final scores are available."}</p></div>
-      <div className="pad muted">Prediction model v1: 80% ESPN projected-score differential and 20% season points-per-game differential. Win probability is a heuristic, not a calibrated betting probability.</div>
+      <div className="pad muted">Prediction model v1: 60% ESPN projected-score differential, 20% last-three-week scoring form, 15% season points-per-game, and 5% head-to-head record. Win probability is a heuristic, not a calibrated betting probability; without projections for both teams, the model withholds a pick.</div>
     </section>}
     {data?.status==="ok"&&!loading&&tab==="POWER RANKINGS"&&<section className="panel">
       <h2>Weekly power rankings · {season}</h2>
