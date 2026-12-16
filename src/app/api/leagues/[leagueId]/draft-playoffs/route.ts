@@ -51,7 +51,9 @@ export async function GET(_request: Request, context: { params: Promise<{ league
           : "",
         draft: {
           drafted: season.draft.drafted, inProgress: season.draft.inProgress,
-          completeDate: season.draft.completeDate || null, pickCount: picks.length, picks
+          completeDate: season.draft.completeDate || null, pickCount: picks.length,
+          resolvedPlayerCount: picks.filter(pick => pick.playerResolved).length,
+          unresolvedPlayerCount: picks.filter(pick => !pick.playerResolved).length, picks
         },
         playoff: {
           matchupCount: postseason.length, completedMatchups: postseason.filter(game => game.status === "complete").length,
