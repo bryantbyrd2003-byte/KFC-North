@@ -42,7 +42,17 @@ export async function GET(_request: Request, context: { params: Promise<{ league
     const year = season.season;
     const teams = season.teams || [];
     const managerIdFor = (team: any) => (team.ownerIds?.[0] ? String(team.ownerIds[0]) : `team-${year}-${team.id}`);
-    const managerFor = (team: any) => team.ownerName?.trim() || "Manager name unavailable";
+    const managerNameAliases: Record<string, string> = {
+      "espn04016235": "Hunter",
+      "espn61175746": "Bryant",
+      "team goal line": "Trevor Duvall",
+      "espnfan5377878197": "Braden",
+      "espn94965735": "Trevor Milligan"
+    };
+    const managerFor = (team: any) => {
+      const raw = team.ownerName?.trim() || "";
+      return managerNameAliases[raw.toLowerCase()] || raw || "Manager name unavailable";
+    };
     const add = (id: string, title: string, team: any, detail: string, category: "annual" | "weekly" | "fun" = "annual") => {
       awards.push({ id, year, category, title, recipient: managerFor(team), managerId: managerIdFor(team), teamName: team.name, detail, source: "ESPN season and matchup data" });
       const key = managerIdFor(team);
