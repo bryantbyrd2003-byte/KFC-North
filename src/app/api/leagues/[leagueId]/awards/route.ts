@@ -66,7 +66,7 @@ export async function GET(_request: Request, context: { params: Promise<{ league
       managerMap.set(key, row);
     }
 
-    if (teams.length) {
+    if (teams.length && teams.some((t: any) => t.wins + t.losses + t.ties > 0 || t.pointsFor > 0)) {
       const winScores = normalize(teams.map((t: any) => pct(t)));
       const pointScores = normalize(teams.map((t: any) => t.pointsFor));
       const diffScores = normalize(teams.map((t: any) => t.pointsFor - t.pointsAgainst));
