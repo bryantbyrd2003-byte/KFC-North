@@ -96,12 +96,12 @@ export async function getLeagueSeason(leagueId: number, season: number, leagueNa
     const message = result.kind === "non_json"
       ? "ESPN returned a non-JSON page instead of league data. "
       : "ESPN returned JSON, but its structure did not match the expected league response. ";
-    return { ...base, status: "invalid_response", teams: [], matchups: [], warnings: [message + detail] };
+    return { ...base, status: "invalid_response", teams: [], matchups: [], draft: { drafted: false, inProgress: false, picks: [] }, warnings: [message + detail] };
   }
   if (result.kind === "missing")
-    return { ...base, status: "not_found", teams: [], matchups: [], warnings: ["ESPN returned HTTP 404 for this season."] };
+    return { ...base, status: "not_found", teams: [], matchups: [], draft: { drafted: false, inProgress: false, picks: [] }, warnings: ["ESPN returned HTTP 404 for this season."] };
   if (result.kind === "error")
-    return { ...base, status: "upstream_error", teams: [], matchups: [], warnings: [`ESPN returned HTTP ${result.diagnostic.httpStatus}. ${JSON.stringify(result.diagnostic)}`] };
+    return { ...base, status: "upstream_error", teams: [], matchups: [], draft: { drafted: false, inProgress: false, picks: [] }, warnings: [`ESPN returned HTTP ${result.diagnostic.httpStatus}. ${JSON.stringify(result.diagnostic)}`] };
 
   const data = result.data as any;
   const memberNames = new Map<string, string>((data.members || []).map((member: any) => {
