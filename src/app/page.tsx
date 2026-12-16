@@ -21,7 +21,12 @@ export default function Home(){
       .finally(()=>{if(live)setLoading(false)});
     return()=>{live=false};
   },[leagueId,season]);
-  useEffect(()=>{if(tab!=="HISTORY")return;let live=true;setHistoryLoading(true);setHistoryError("");setHistory(null);\n    fetch(`/api/leagues/${encodeURIComponent(leagueId)}/history`).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Historical archive unavailable");return d;})\n      .then(d=>{if(live)setHistory(d)}).catch(e=>{if(live)setHistoryError(e.message)}).finally(()=>{if(live)setHistoryLoading(false)});\n    return()=>{live=false};\n  },[tab,leagueId]);\n  const teams=data?.teams||[], rankings=data?.rankings||[];
+  useEffect(()=>{if(tab!=="HISTORY")return;let live=true;setHistoryLoading(true);setHistoryError("");setHistory(null);
+    fetch(`/api/leagues/${encodeURIComponent(leagueId)}/history`).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Historical archive unavailable");return d;})
+      .then(d=>{if(live)setHistory(d)}).catch(e=>{if(live)setHistoryError(e.message)}).finally(()=>{if(live)setHistoryLoading(false)});
+    return()=>{live=false};
+  },[tab,leagueId]);
+  const teams=data?.teams||[], rankings=data?.rankings||[];
   const displayName=data?.name || (leagueId==="91558362" ? "KFC North" : "Fantasy League");
   const nameParts=displayName.split(" ");
   const nameLead=nameParts.slice(0,-1).join(" ") || displayName;
