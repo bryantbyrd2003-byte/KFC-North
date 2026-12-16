@@ -107,7 +107,7 @@ export async function getLeagueSeason(leagueId: number, season: number, leagueNa
   const teams: EspnTeam[] = (data.teams || []).map((t: any) => ({
     id: Number(t.id),
     ownerIds: (t.primaryOwner ? [t.primaryOwner, ...(t.owners || []).filter((owner: any) => String(owner) !== String(t.primaryOwner))] : (t.owners || [])).map((owner: any) => String(owner)),
-    ownerName: (t.owners || []).map((owner: any) => memberNames.get(String(owner))).filter(Boolean).join(", ") || (t.primaryOwner ? memberNames.get(String(t.primaryOwner)) : undefined),
+    ownerName: (t.primaryOwner ? memberNames.get(String(t.primaryOwner)) : undefined) || (t.owners || []).map((owner: any) => memberNames.get(String(owner))).filter(Boolean).join(", ") || undefined,
     name: t.name || (t.location && t.nickname ? `${t.location} ${t.nickname}` : `Team ${t.id}`),
     abbrev: t.abbrev, logo: t.logo,
     wins: Number(t.record?.overall?.wins ?? 0),
