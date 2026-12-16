@@ -11,7 +11,7 @@ export type EspnMatchup = {
 export type EspnDraftPick = {
   id: number; overallPickNumber: number; round: number; roundPickNumber: number;
   teamId: number; playerId: number; playerName: string; bidAmount: number;
-  keeper: boolean; autoDraft: boolean; playerResolved?: boolean;
+  keeper: boolean; autoDraft: boolean; playerResolved?: boolean; playerSource?: "in_person_draft_board_photo" | "espn_player_id_lookup";
 };
 export type LeagueSeason = {
   leagueId: number; season: number; name: string;
