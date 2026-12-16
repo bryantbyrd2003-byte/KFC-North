@@ -40,7 +40,7 @@ The power-ranking formula is provisional and needs calibration against actual le
 
 ## Awards and Trophy Case milestone
 - Awards API: `/api/leagues/{espnLeagueId}/awards`, which evaluates the 2019–2026 seasons independently and reports coverage.
-- Annual awards: League MVP (45% winning percentage, 45% points scored, 10% point differential), Regular Season Champion (winning percentage, then wins, then points scored), Most Points Scored, Best Regular-Season Record, and League Champion only when ESPN supplies `finalRank = 1`.
+- Annual awards: League MVP (45% winning percentage, 45% points scored, 10% point differential), Regular Season Champion (winning percentage, then wins, then points scored), Most Points Scored, Biggest Breakout Season (year-over-year winning-percentage improvement for returning managers), Best Regular-Season Record, and League Champion only when ESPN supplies `finalRank = 1`.
 - Weekly awards: Team of the Week, Disaster of the Week, Beatdown of the Week, Heartbreaker, and Lucky Duck, calculated from completed ESPN matchup scores.
 - Statistical fun awards: Unluckiest Manager (weekly score above the league median versus actual wins), Choke Artist (first-half versus second-half win-rate drop), Giant Killer (wins over the season's top quarter by winning percentage), and Basement Dweller only when ESPN provides final placement for every team.
 - Trophy Case: manager profiles are linked by ESPN owner ID and include career awards, championships, aggregate record/scoring, team-name history by season, and season-by-season records.
