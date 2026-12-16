@@ -6,11 +6,18 @@ export type EspnTeam = {
 export type EspnMatchup = {
   id: number; week: number; homeTeamId: number; awayTeamId: number;
   homeScore: number; awayScore: number; winner: "HOME" | "AWAY" | "TIE" | "PENDING";
+  playoffTierType?: string;
+};
+export type EspnDraftPick = {
+  id: number; overallPickNumber: number; round: number; roundPickNumber: number;
+  teamId: number; playerId: number; playerName: string; bidAmount: number;
+  keeper: boolean; autoDraft: boolean;
 };
 export type LeagueSeason = {
   leagueId: number; season: number; name: string;
   status: "ok" | "auth_required" | "invalid_response" | "not_found" | "upstream_error";
   endpoint: string; teams: EspnTeam[]; matchups: EspnMatchup[];
+  draft: { drafted: boolean; inProgress: boolean; completeDate?: string; picks: EspnDraftPick[] };
   fetchedAt: string; warnings: string[];
 };
 
@@ -25,7 +32,7 @@ function cookieHeader() {
 
 async function requestSeason(endpoint: string) {
   const url = new URL(endpoint);
-  for (const view of ["mSettings", "mTeam", "mMatchupScore", "mStandings"]) url.searchParams.append("view", view);
+  for (const view of ["mSettings", "mTeam", "mMatchupScore", "mStandings", "mDraftDetail"]) url.searchParams.append("view", view);
   const headers: Record<string, string> = {
     Accept: "application/json",
     "User-Agent": "Mozilla/5.0 (compatible; KFCNorthLeagueSite/1.0)"
@@ -82,7 +89,7 @@ export async function getLeagueSeason(leagueId: number, season: number, leagueNa
 
   if (result.kind === "auth") {
     const detail = JSON.stringify(result.diagnostic);
-    return { ...base, status: "auth_required", teams: [], matchups: [], warnings: ["ESPN denied the request. " + detail] };
+    return { ...base, status: "auth_required", teams: [], matchups: [], draft: { drafted: false, inProgress: false, picks: [] }, warnings: ["ESPN denied the request. " + detail] };
   }
   if (result.kind === "non_json" || result.kind === "hollow") {
     const detail = JSON.stringify(result.diagnostic);
@@ -125,9 +132,42 @@ export async function getLeagueSeason(leagueId: number, season: number, leagueNa
       id: Number(m.id ?? index + 1), week: Number(m.matchupPeriodId ?? m.scoringPeriodId ?? 0),
       homeTeamId: Number(m.home?.teamId ?? 0), awayTeamId: Number(m.away?.teamId ?? 0),
       homeScore: home, awayScore: away,
-      winner: !completed ? "PENDING" : home === away ? "TIE" : home > away ? "HOME" : "AWAY"
+      winner: !completed ? "PENDING" : home === away ? "TIE" : home > away ? "HOME" : "AWAY",
+      playoffTierType: typeof m.playoffTierType === "string" ? m.playoffTierType : undefined
     };
   });
+  // Player names are resolved from ESPN's season player pool. If this optional
+  // lookup is unavailable, preserve the pick and expose its ESPN player ID.
+  const rawPicks = Array.isArray(data.draftDetail?.picks) ? data.draftDetail.picks : [];
+  let playerNames = new Map<number, string>();
+  if (rawPicks.length) {
+    try {
+      const playerUrl = new URL(`${BASE}/seasons/${season}/players`);
+      playerUrl.searchParams.set("scoringPeriodId", "0");
+      playerUrl.searchParams.set("view", "players_wl");
+      const playerResponse = await fetch(playerUrl, {
+        headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0 (compatible; KFCNorthLeagueSite/1.0)", ...(cookieHeader() ? { Cookie: cookieHeader() } : {}) },
+        cache: "no-store", signal: AbortSignal.timeout(12000)
+      });
+      if (playerResponse.ok) {
+        const playerRows = await playerResponse.json();
+        if (Array.isArray(playerRows)) playerNames = new Map(playerRows.map((p: any) => [Number(p.id), String(p.fullName || p.player?.fullName || "")]).filter((entry: any[]) => entry[1]));
+      }
+    } catch { /* Player labels are optional; draft picks remain usable by ID. */ }
+  }
+  const draft = {
+    drafted: Boolean(data.draftDetail?.drafted),
+    inProgress: Boolean(data.draftDetail?.inProgress),
+    completeDate: Number.isFinite(Number(data.draftDetail?.completeDate)) && Number(data.draftDetail.completeDate) > 0 ? new Date(Number(data.draftDetail.completeDate)).toISOString() : undefined,
+    picks: rawPicks.map((p: any, index: number) => ({
+      id: Number(p.id ?? index + 1), overallPickNumber: Number(p.overallPickNumber ?? index + 1),
+      round: Number(p.roundId ?? 0), roundPickNumber: Number(p.roundPickNumber ?? 0),
+      teamId: Number(p.teamId ?? 0), playerId: Number(p.playerId ?? 0),
+      playerName: playerNames.get(Number(p.playerId)) || `Player #${Number(p.playerId ?? 0)}`,
+      bidAmount: Number(p.bidAmount ?? 0), keeper: Boolean(p.keeper),
+      autoDraft: Number(p.autoDraftTypeId ?? 0) === 1
+    })).filter((p: any) => p.playerId > 0 && p.teamId > 0).sort((a: any,b: any) => a.overallPickNumber-b.overallPickNumber)
+  };
   const resolvedName = String(data.settings?.name || leagueName);
-  return { ...base, name: resolvedName, status: "ok", teams, matchups, warnings: [] };
+  return { ...base, name: resolvedName, status: "ok", teams, matchups, draft, warnings: [] };
 }
