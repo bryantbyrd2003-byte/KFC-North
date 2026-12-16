@@ -22,8 +22,7 @@ export default function Home(){
     return()=>{live=false};
   },[leagueId,season]);
   useEffect(()=>{if(tab!=="HISTORY")return;let live=true;setHistoryLoading(true);setHistoryError("");setHistory(null);
-    fetch(`/api/leagues/${encodeURIComponent(leagueId)}/history`).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Historical archive unavailable");return d;})
-      .then(d=>{if(live)setHistory(d)}).catch(e=>{if(live)setHistoryError(e.message)}).finally(()=>{if(live)setHistoryLoading(false)});
+    (async()=>{const seasons:any[]=[];for(let start=2019;start<=2026;start+=2){const years=[start,start+1].filter(y=>y<=2026);const batch=await Promise.all(years.map(async year=>{try{const r=await fetch(`/api/leagues/${encodeURIComponent(leagueId)}/${year}`);const d=await r.json();return {...d,year,status:d.status|| (r.ok?"ok":"upstream_error"),teamCount:d.teams?.length||0,matchupCount:d.matchups?.length||0};}catch(e){return {year,status:"upstream_error",teamCount:0,matchupCount:0,warnings:[e instanceof Error?e.message:"Request failed"]};}}));seasons.push(...batch);if(!live)return;}if(live)setHistory({availableSeasons:seasons.filter(s=>s.status==="ok").length,totalSeasons:8,seasons});})().catch(e=>{if(live)setHistoryError(e instanceof Error?e.message:"Historical archive unavailable")}).finally(()=>{if(live)setHistoryLoading(false)});
     return()=>{live=false};
   },[tab,leagueId]);
   const teams=data?.teams||[], rankings=data?.rankings||[];
