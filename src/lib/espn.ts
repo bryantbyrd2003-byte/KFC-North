@@ -1,5 +1,5 @@
 export type EspnTeam = {
-  id: number; name: string; abbrev?: string; logo?: string;
+  id: number; name: string; abbrev?: string; logo?: string; ownerName?: string;
   wins: number; losses: number; ties: number; pointsFor: number; pointsAgainst: number;
   playoffSeed?: number; finalRank?: number;
 };
@@ -95,8 +95,10 @@ export async function getLeagueSeason(leagueId: number, season: number, leagueNa
     return { ...base, status: "upstream_error", teams: [], matchups: [], warnings: [`ESPN returned HTTP ${result.diagnostic.httpStatus}. ${JSON.stringify(result.diagnostic)}`] };
 
   const data = result.data as any;
+  const memberNames = new Map<string, string>((data.members || []).map((member: any) => [String(member.id), String(member.displayName || [member.firstName, member.lastName].filter(Boolean).join(" "))]));
   const teams: EspnTeam[] = (data.teams || []).map((t: any) => ({
     id: Number(t.id),
+    ownerName: (t.owners || []).map((owner: any) => memberNames.get(String(owner))).filter(Boolean).join(", ") || (t.primaryOwner ? memberNames.get(String(t.primaryOwner)) : undefined),
     name: t.name || (t.location && t.nickname ? `${t.location} ${t.nickname}` : `Team ${t.id}`),
     abbrev: t.abbrev, logo: t.logo,
     wins: Number(t.record?.overall?.wins ?? 0),
