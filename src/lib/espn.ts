@@ -7,6 +7,9 @@ export type EspnMatchup = {
   id: number; week: number; homeTeamId: number; awayTeamId: number;
   homeScore: number; awayScore: number; winner: "HOME" | "AWAY" | "TIE" | "PENDING";
   playoffTierType?: string;
+  homeProjectedPoints?: number; awayProjectedPoints?: number;
+  homeTopProjectedPlayer?: { name: string; points: number } | null;
+  awayTopProjectedPlayer?: { name: string; points: number } | null;
 };
 export type EspnDraftPick = {
   id: number; overallPickNumber: number; round: number; roundPickNumber: number;
@@ -49,9 +52,10 @@ function cookieHeader() {
   return parts.join("; ");
 }
 
-async function requestSeason(endpoint: string) {
+async function requestSeason(endpoint: string, scoringPeriodId?: number) {
   const url = new URL(endpoint);
-  for (const view of ["mSettings", "mTeam", "mMatchupScore", "mStandings", "mDraftDetail"]) url.searchParams.append("view", view);
+  for (const view of ["mSettings", "mTeam", "mMatchupScore", "mStandings", "mDraftDetail", "mScoreboard"]) url.searchParams.append("view", view);
+  if (scoringPeriodId && scoringPeriodId > 0) url.searchParams.set("scoringPeriodId", String(scoringPeriodId));
   const headers: Record<string, string> = {
     Accept: "application/json",
     "User-Agent": "Mozilla/5.0 (compatible; KFCNorthLeagueSite/1.0)"
@@ -93,15 +97,15 @@ async function requestSeason(endpoint: string) {
   return { kind: "ok" as const, data, diagnostic };
 }
 
-export async function getLeagueSeason(leagueId: number, season: number, leagueName = "Fantasy League"): Promise<LeagueSeason> {
+export async function getLeagueSeason(leagueId: number, season: number, leagueName = "Fantasy League", scoringPeriodId?: number): Promise<LeagueSeason> {
   if (!Number.isSafeInteger(leagueId) || leagueId <= 0) throw new Error("A valid numeric ESPN league ID is required.");
   if (!Number.isInteger(season) || season < 2019 || season > 2035) throw new Error("Season must be between 2019 and 2035.");
   const primary = `${BASE}/seasons/${season}/segments/0/leagues/${leagueId}`;
   const historical = `${BASE}/leagueHistory/${leagueId}?seasonId=${season}`;
-  let result = await requestSeason(primary);
+  let result = await requestSeason(primary, scoringPeriodId);
   let endpoint = primary;
   if (result.kind === "missing" && season < new Date().getFullYear()) {
-    result = await requestSeason(historical);
+    result = await requestSeason(historical, scoringPeriodId);
     endpoint = historical;
   }
   const base = { leagueId, season, name: leagueName, endpoint, fetchedAt: new Date().toISOString() };
@@ -145,12 +149,33 @@ export async function getLeagueSeason(leagueId: number, season: number, leagueNa
     const away = Number(m.away?.totalPoints ?? m.away?.totalPointsLive ?? 0);
     const espnWinner = String(m.winner || "").toUpperCase();
     const winner = espnWinner === "HOME" || espnWinner === "AWAY" || espnWinner === "TIE" ? espnWinner : "PENDING";
+    const topProjected = (side: any) => {
+      const entries = side?.rosterForCurrentScoringPeriod?.entries || [];
+      const candidates = entries.map((entry: any) => {
+        const player = entry.playerPoolEntry?.player || entry.player || {};
+        const stats = Array.isArray(player.stats) ? player.stats : [];
+        const projected = stats.filter((stat: any) =>
+          Number(stat.statSourceId) === 1 &&
+          Number(stat.statSplitTypeId) === 1 &&
+          Number(stat.scoringPeriodId) === Number(m.scoringPeriodId ?? scoringPeriodId)
+        ).map((stat: any) => Number(stat.appliedTotal ?? stat.appliedStats?.total ?? 0));
+        const points = projected.length ? Math.max(...projected) : Number(entry.playerPoolEntry?.appliedStatTotal ?? 0);
+        return { name: String(player.fullName || player.firstName && player.lastName && player.firstName + " " + player.lastName || "Unknown player"), points };
+      }).filter((player: any) => player.name !== "Unknown player" && Number.isFinite(player.points) && player.points > 0);
+      return candidates.sort((a: any,b: any) => b.points-a.points)[0] || null;
+    };
+    const homeTop = topProjected(m.home);
+    const awayTop = topProjected(m.away);
     return {
       id: Number(m.id ?? index + 1), week: Number(m.matchupPeriodId ?? m.scoringPeriodId ?? 0),
       homeTeamId: Number(m.home?.teamId ?? 0), awayTeamId: Number(m.away?.teamId ?? 0),
       homeScore: home, awayScore: away,
       winner,
-      playoffTierType: typeof m.playoffTierType === "string" ? m.playoffTierType : undefined
+      playoffTierType: typeof m.playoffTierType === "string" ? m.playoffTierType : undefined,
+      homeProjectedPoints: Number.isFinite(Number(m.home?.totalProjectedPointsLive)) && Number(m.home?.totalProjectedPointsLive) > 0 ? Number(m.home.totalProjectedPointsLive) : undefined,
+      awayProjectedPoints: Number.isFinite(Number(m.away?.totalProjectedPointsLive)) && Number(m.away?.totalProjectedPointsLive) > 0 ? Number(m.away.totalProjectedPointsLive) : undefined,
+      homeTopProjectedPlayer: homeTop,
+      awayTopProjectedPlayer: awayTop
     };
   });
   // Resolve only the players actually present in this draft. The unfiltered
