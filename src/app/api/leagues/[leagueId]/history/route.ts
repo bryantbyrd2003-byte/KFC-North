@@ -33,7 +33,12 @@ export async function GET(_request: Request, context: { params: Promise<{ league
   for (const season of seasons) {
     for (const team of season.teams) {
       const ids = team.ownerIds || [];
-      for (const id of ids) {
+      // ESPN ownerIds is normalized with primaryOwner first. KFC North treats that
+      // primary owner as the canonical manager so career totals and rivalries are
+      // not duplicated when ESPN lists co-managers on one franchise.
+      const primaryManagerId = ids[0];
+      if (primaryManagerId) {
+        const id = primaryManagerId;
         const rawOwnerName = team.ownerName?.trim() || "";
         const normalizedOwnerName = rawOwnerName.toLowerCase();
         const aliasedOwnerName = managerNameAliases[normalizedOwnerName];
@@ -51,7 +56,7 @@ export async function GET(_request: Request, context: { params: Promise<{ league
         row.seasonsSet.add(String(season.season));
         managers.set(id, row);
       }
-      teamOwners.set(season.season + ":" + team.id, ids);
+      teamOwners.set(season.season + ":" + team.id, ids.slice(0, 1));
     }
   }
   const rivalries = new Map<string, any>();

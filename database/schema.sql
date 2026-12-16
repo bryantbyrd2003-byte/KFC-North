@@ -63,3 +63,26 @@ create table if not exists matchups (
 create index if not exists teams_league_manager_idx on teams(league_id, manager_id);
 create index if not exists matchups_league_week_idx on matchups(league_id, season_year, matchup_week);
 create index if not exists league_members_user_idx on league_members(user_id);
+
+
+-- Awards archive. Automated and commissioner-selected awards share one auditable record.
+create table if not exists league_awards (
+  id bigint generated always as identity primary key,
+  league_id bigint not null references leagues(id) on delete cascade,
+  season_year integer not null,
+  award_key text not null,
+  award_title text not null,
+  category text not null check (category in ('annual','weekly','fun','custom')),
+  recipient_manager_id text,
+  recipient_label text not null,
+  team_name text,
+  description text,
+  source_type text not null default 'espn' check (source_type in ('espn','commissioner')),
+  source_reference text,
+  created_at timestamptz not null default now(),
+  created_by uuid,
+  foreign key (league_id, recipient_manager_id) references managers(league_id, id),
+  unique (league_id, season_year, award_key)
+);
+create index if not exists league_awards_season_idx on league_awards(league_id, season_year);
+create index if not exists league_awards_manager_idx on league_awards(league_id, recipient_manager_id);
