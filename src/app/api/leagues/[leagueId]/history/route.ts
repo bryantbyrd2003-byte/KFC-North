@@ -22,11 +22,22 @@ export async function GET(_request: Request, context: { params: Promise<{ league
   const seasons = results.flatMap(result => result.season?.status === "ok" ? [result.season] : []);
   const managers = new Map<string, any>();
   const teamOwners = new Map<string, string[]>();
+  // Confirmed commissioner-provided aliases for ESPN account display names.
+  const managerNameAliases: Record<string, string> = {
+    "espn04016235": "Hunter",
+    "espn61175746": "Bryant",
+    "team goal line": "Trevor Duvall",
+    "espnfan5377878197": "Braden",
+    "espn94965735": "Trevor Milligan",
+  };
   for (const season of seasons) {
     for (const team of season.teams) {
       const ids = team.ownerIds || [];
       for (const id of ids) {
-        const usableOwnerName = team.ownerName && !/^espn\s*fan$/i.test(team.ownerName.trim()) ? team.ownerName.trim() : "";
+        const rawOwnerName = team.ownerName?.trim() || "";
+        const normalizedOwnerName = rawOwnerName.toLowerCase();
+        const aliasedOwnerName = managerNameAliases[normalizedOwnerName];
+        const usableOwnerName = aliasedOwnerName || (rawOwnerName && !/^espn\s*fan/i.test(rawOwnerName) ? rawOwnerName : "");
         const row = managers.get(id) || { id, name: usableOwnerName, teamNameHistory: new Map<string, number[]>(), wins: 0, losses: 0, ties: 0, pointsFor: 0, pointsAgainst: 0, seasonsSet: new Set<string>() };
         if (usableOwnerName) row.name = usableOwnerName;
         if (team.name) {
