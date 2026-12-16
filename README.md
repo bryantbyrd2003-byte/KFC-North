@@ -48,3 +48,10 @@ The power-ranking formula is provisional and needs calibration against actual le
 - No award is generated for a season with no usable results. Unavailable seasons and unconfirmed champions are left blank rather than inferred.
 
 The build workflow runs `npm install` and `npm run build` on pushes to `main` and `feature/**` branches.
+
+
+## Hall of Fame constitution
+
+The HOF candidacy score is a 100-point career résumé score, not a probability of election. Career winning percentage (30), championships (20), League MVP awards (15), longevity (10), other major annual awards (10), and verified playoff appearances (15) contribute. Weekly awards contribute zero. Playoff appearances are credited only when ESPN explicitly supplies a playoff seed.
+
+Eligibility requires at least 8 completed seasons, a career win percentage of at least 52.5%, a score of at least 75, and at least one major accomplishment (a championship, League MVP, or three other major annual awards). Eligibility does not guarantee induction; a league vote is required. The first induction cannot occur until after season 10. The Hall remains empty until the league votes in its first class.
