@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export async function GET(_request: Request, context: { params: Promise<{ leagueId: string }> }) {
   const { leagueId: raw } = await context.params;
   const leagueId = Number(raw);
-  if (!/^\\d+$/.test(raw) || !Number.isSafeInteger(leagueId) || leagueId <= 0)
+  if (!/^\d+$/.test(raw) || !Number.isSafeInteger(leagueId) || leagueId <= 0)
     return NextResponse.json({ error: "A valid numeric ESPN league ID is required." }, { status: 400 });
   const results = await Promise.all(Array.from({ length: 8 }, async (_, index) => {
     const year = 2019 + index;
