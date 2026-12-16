@@ -45,3 +45,18 @@ button{cursor:pointer}
 .commissioner-form textarea{resize:vertical}
 @media(max-width:800px){.award-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.award-cards{grid-template-columns:1fr}.commissioner-form{grid-template-columns:1fr}.commissioner-form label,.commissioner-form button{grid-column:1}}
+
+.champions-page{overflow:hidden}
+.champions-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:16px}
+.champion-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:245px;padding:20px 14px;text-align:center;border:1px solid #3c424c;border-radius:9px;background:radial-gradient(ellipse at 50% 0%,#252a32 0,#151920 62%,#101319 100%);overflow:hidden}
+.champion-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:#555d69}
+.champion-card.champion-confirmed{border-color:#80622e;background:radial-gradient(ellipse at 50% 0%,#4a3518 0,#1a1b1d 55%,#11141a 100%)}
+.champion-card.champion-confirmed:before{background:linear-gradient(90deg,#8a6429,#f4ca6a,#8a6429)}
+.champion-year{color:#aeb4bf;font-size:10px;font-weight:900;letter-spacing:2px}
+.champion-trophy{font-size:38px;filter:drop-shadow(0 5px 10px #000)}
+.champion-card h3{margin:0;color:#f4c96c;font-size:20px}
+.champion-team{margin:0;color:#e5e7eb;font-size:13px;font-weight:800}
+.champion-card small{max-width:250px;color:var(--muted);font-size:10px;line-height:1.5}
+.champion-card:not(.champion-confirmed) .champion-trophy{filter:grayscale(1);opacity:.35}
+@media(max-width:900px){.champions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.champions-grid{grid-template-columns:1fr}.champion-card{min-height:210px}}
