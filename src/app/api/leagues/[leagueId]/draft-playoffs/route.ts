@@ -57,7 +57,9 @@ export async function GET(_request: Request, context: { params: Promise<{ league
       overallNumbers.forEach(n => overallCounts.set(n, (overallCounts.get(n) || 0) + 1));
       const duplicateOverallPicks = [...overallCounts.entries()].filter(([, count]) => count > 1).map(([pick]) => pick).sort((a, b) => a - b);
       const missingOverallPicks = Array.from({ length: maxOverallPick }, (_, index) => index + 1).filter(n => !overallCounts.has(n));
-      const rounds = [...new Set(picks.map(pick => pick.round).filter(n => Number.isInteger(n) && n > 0))].sort((a, b) => a - b);
+      const observedRounds = picks.map(pick => pick.round).filter(n => Number.isInteger(n) && n > 0);
+      const maxRound = observedRounds.length ? Math.max(...observedRounds) : 0;
+      const rounds = Array.from({ length: maxRound }, (_, index) => index + 1);
       const roundCounts = rounds.map(round => ({ round, picks: picks.filter(pick => pick.round === round).length }));
       const incompleteRounds = roundCounts.filter(item => item.picks !== season.teams.length);
       const missingManagerPicks = picks.filter(pick => !pick.managerName || pick.managerName === "Manager unavailable").length;
