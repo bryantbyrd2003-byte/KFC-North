@@ -11,7 +11,7 @@ export type EspnMatchup = {
 export type EspnDraftPick = {
   id: number; overallPickNumber: number; round: number; roundPickNumber: number;
   teamId: number; playerId: number; playerName: string; bidAmount: number;
-  keeper: boolean; autoDraft: boolean;
+  keeper: boolean; autoDraft: boolean; playerResolved?: boolean;
 };
 export type LeagueSeason = {
   leagueId: number; season: number; name: string;
@@ -199,6 +199,7 @@ export async function getLeagueSeason(leagueId: number, season: number, leagueNa
       round: Number(p.roundId ?? 0), roundPickNumber: Number(p.roundPickNumber ?? 0),
       teamId: Number(p.teamId ?? 0), playerId: Number(p.playerId ?? 0),
       playerName: playerNames.get(Number(p.playerId)) || `Player #${Number(p.playerId ?? 0)}`,
+      playerResolved: playerNames.has(Number(p.playerId)),
       bidAmount: Number(p.bidAmount ?? 0), keeper: Boolean(p.keeper),
       autoDraft: Number(p.autoDraftTypeId ?? 0) === 1
     })).filter((p: any) => p.playerId > 0 && p.teamId > 0).sort((a: any,b: any) => a.overallPickNumber-b.overallPickNumber)
