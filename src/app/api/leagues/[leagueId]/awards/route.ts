@@ -46,9 +46,10 @@ export async function GET(_request: Request, context: { params: Promise<{ league
     const add = (id: string, title: string, team: any, detail: string, category: "annual" | "weekly" | "fun" = "annual") => {
       awards.push({ id, year, category, title, recipient: managerFor(team), managerId: managerIdFor(team), teamName: team.name, detail, source: "ESPN season and matchup data" });
       const key = managerIdFor(team);
-      const row = managerMap.get(key) || { id: key, name: managerFor(team), teamNames: new Set<string>(), awards: [], championships: 0, wins: 0, losses: 0, ties: 0, pointsFor: 0, pointsAgainst: 0, seasons: new Set<number>() };
+      const row = managerMap.get(key) || { id: key, name: managerFor(team), teamNames: new Set<string>(), teamNameSeasons: new Map<string, Set<number>>(), seasonRecords: [], awards: [], championships: 0, wins: 0, losses: 0, ties: 0, pointsFor: 0, pointsAgainst: 0, seasons: new Set<number>() };
       if (managerFor(team) !== "Manager name unavailable") row.name = managerFor(team);
       row.teamNames.add(team.name);
+      const awardNameSeasons = row.teamNameSeasons.get(team.name) || new Set<number>(); awardNameSeasons.add(year); row.teamNameSeasons.set(team.name, awardNameSeasons);
       row.awards.push({ year, title, category, detail });
       if (title === "League Champion") row.championships++;
       managerMap.set(key, row);
@@ -57,7 +58,10 @@ export async function GET(_request: Request, context: { params: Promise<{ league
       const key = managerIdFor(team);
       const row = managerMap.get(key) || { id: key, name: managerFor(team), teamNames: new Set<string>(), awards: [], championships: 0, wins: 0, losses: 0, ties: 0, pointsFor: 0, pointsAgainst: 0, seasons: new Set<number>() };
       if (managerFor(team) !== "Manager name unavailable") row.name = managerFor(team);
-      row.teamNames.add(team.name); row.wins += team.wins; row.losses += team.losses; row.ties += team.ties;
+      row.teamNames.add(team.name);
+      const nameSeasons = row.teamNameSeasons.get(team.name) || new Set<number>(); nameSeasons.add(year); row.teamNameSeasons.set(team.name, nameSeasons);
+      row.seasonRecords.push({ year, teamName: team.name, wins: team.wins, losses: team.losses, ties: team.ties, pointsFor: team.pointsFor, pointsAgainst: team.pointsAgainst, finalRank: team.finalRank ?? null });
+      row.wins += team.wins; row.losses += team.losses; row.ties += team.ties;
       row.pointsFor += team.pointsFor; row.pointsAgainst += team.pointsAgainst; row.seasons.add(year);
       managerMap.set(key, row);
     }
@@ -169,7 +173,7 @@ export async function GET(_request: Request, context: { params: Promise<{ league
   }
 
   const trophyCase = [...managerMap.values()].map(m => ({
-    id: m.id, name: m.name, teamNames: [...m.teamNames], awards: m.awards,
+    id: m.id, name: m.name, teamNames: [...m.teamNames], teamNameHistory: [...m.teamNameSeasons.entries()].map(([name, seasons]) => ({ name, seasons: [...seasons].sort((a: number, b: number) => a - b) })), seasonRecords: m.seasonRecords.sort((a: any, b: any) => a.year - b.year), awards: m.awards,
     championships: m.championships, wins: m.wins, losses: m.losses, ties: m.ties,
     pointsFor: Number(m.pointsFor.toFixed(1)), pointsAgainst: Number(m.pointsAgainst.toFixed(1)),
     seasons: [...m.seasons].sort((a: number, b: number) => a - b),
