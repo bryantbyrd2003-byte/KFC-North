@@ -207,7 +207,7 @@ export async function GET(_request: Request, context: { params: Promise<{ league
     const mvpCount = m.awards.filter((a: any) => a.category === "annual" && a.title === "League MVP").length;
     const mvpPoints = Math.min(15, mvpCount * 7.5);
     const longevityPoints = Math.min(10, m.seasons.length * 1.25);
-    const majorAnnualCount = m.awards.filter((a: any) => a.category === "annual" && a.title !== "League MVP").length;
+    const majorAnnualCount = m.awards.filter((a: any) => a.category === "annual" && a.title !== "League MVP" && a.title !== "League Champion").length;
     const annualPoints = Math.min(10, majorAnnualCount * 2);
     const playoffPoints = Math.min(15, m.playoffAppearances * 3);
     const hofScore = Math.round((winPctPoints + championshipsPoints + mvpPoints + longevityPoints + annualPoints + playoffPoints) * 10) / 10;
