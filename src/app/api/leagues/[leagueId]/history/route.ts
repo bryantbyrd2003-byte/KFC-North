@@ -26,8 +26,10 @@ export async function GET(_request: Request, context: { params: Promise<{ league
     for (const team of season.teams) {
       const ids = team.ownerIds || [];
       for (const id of ids) {
-        const row = managers.get(id) || { id, name: team.ownerName || team.name, wins: 0, losses: 0, ties: 0, pointsFor: 0, pointsAgainst: 0, seasonsSet: new Set<string>() };
-        row.name = team.ownerName || row.name;
+        const usableOwnerName = team.ownerName && !/^espn\s*fan$/i.test(team.ownerName.trim()) ? team.ownerName.trim() : "";
+        const row = managers.get(id) || { id, name: usableOwnerName, teamNames: new Set<string>(), wins: 0, losses: 0, ties: 0, pointsFor: 0, pointsAgainst: 0, seasonsSet: new Set<string>() };
+        if (usableOwnerName) row.name = usableOwnerName;
+        if (team.name) row.teamNames.add(team.name);
         row.wins += team.wins; row.losses += team.losses; row.ties += team.ties;
         row.pointsFor += team.pointsFor; row.pointsAgainst += team.pointsAgainst;
         row.seasonsSet.add(String(season.season));
@@ -54,7 +56,7 @@ export async function GET(_request: Request, context: { params: Promise<{ league
       rivalries.set(key, row);
     }
   }
-  const sorted = [...managers.values()].map(m => ({ ...m, seasons: m.seasonsSet.size, winPct: (m.wins + m.ties * .5) / Math.max(1, m.wins + m.losses + m.ties) })).sort((a,b) => b.wins-a.wins || b.pointsFor-a.pointsFor);
+  const sorted = [...managers.values()].map(m => ({ ...m, name: m.name || "Manager name unavailable", teamNames: [...m.teamNames].sort(), seasons: m.seasonsSet.size, winPct: (m.wins + m.ties * .5) / Math.max(1, m.wins + m.losses + m.ties) })).sort((a,b) => b.wins-a.wins || b.pointsFor-a.pointsFor);
   const nameById = new Map(sorted.map(m => [m.id,m.name]));
   const headToHead = [...rivalries.values()].filter(r => r.games >= 1).map(r => ({ ...r, managerA: nameById.get(r.idA) || r.idA, managerB: nameById.get(r.idB) || r.idB })).sort((a,b) => b.games-a.games);
   return NextResponse.json({
