@@ -1,0 +1,14 @@
+// Transcribed from the league's in-person draft board dated 2026-08-29.
+// Columns are managers; each column lists rounds 1 through 15.
+export const MANUAL_DRAFT_2026 = [
+  { manager: "Joey", players: ["Jahmyr Gibbs","Trey McBride","Jeremiyah Love","Chris Olave","Davante Adams","Jadarian Price","Jaxson Dart","Marvin Harrison Jr.","Brandon Aubrey","Los Angeles Rams","Isaiah Bond","Colbie Young","Trevor Etienne","Jakobi Meyers","Deshaun Watson"] },
+  { manager: "Bryant", players: ["Bijan Robinson","A.J. Brown","Brock Bowers","Ladd McConkey","Travis Etienne Jr.","Carnell Tate","Drake Maye","Mike Evans","Jonathon Brooks","Stefon Diggs","Josh Downs","Keaton Mitchell","Denver","Jake Bates","Patrick Mahomes"] },
+  { manager: "Trevor D.", players: ["Ja'Marr Chase","Kenneth Walker III","Nico Collins","Cam Skattebo","Colston Loveland","David Montgomery","Jayden Daniels","Christian Watson","Makai Lemon","KC Concepcion","Dalton Kincaid","Kyle Monangai","Cameron Dicker","Philadelphia","Jordan Love"] },
+  { manager: "Terbulator", players: ["Puka Nacua","Ashton Jeanty","DeVonta Smith","Josh Jacobs","Tetairoa McMillan","Dallas Goedert","Trevor Lawrence","Rhamondre Stevenson","De'Zhaun Stribling","J.K. Dobbins","Travis Kelce","Justin Herbert","Jason Myers","Jacksonville","DeMario Douglas"] },
+  { manager: "Nolan", players: ["Jaxon Smith-Njigba","Chase Brown","Drake London","Breece Hall","Tyler Warren","Jameson Williams","Bhayshul Tuten","Rome Odunze","Michael Wilson","Tony Pollard","Alec Pierce","Matthew Stafford","Chuba Hubbard","Andy Borregales","Dallas"] },
+  { manager: "Ben", players: ["Amon-Ra St. Brown","Saquon Barkley","Omarion Hampton","George Pickens","Quinshon Judkins","Lamar Jackson","Kyle Pitts Sr.","Brian Thomas Jr.","Michael Pittman Jr.","Isaiah Likely","Courtland Sutton","Jordan Mason","Denzel Boston","Ka'imi Fairbairn","Baltimore"] },
+  { manager: "Parker", players: ["Jonathan Taylor","Malik Nabers","Tee Higgins","Luther Burden III","D'Andre Swift","TreVeyon Henderson","Caleb Williams","Jake Ferguson","Alvin Kamara","Cam Little","T.J. Hockenson","Cooper Kupp","Seattle","Darnell Washington",""] },
+  { manager: "Braden", players: ["CeeDee Lamb","Derrick Henry","Rashee Rice","Kyren Williams","Bucky Irving","Terry McLaurin","Jalen Hurts","Harold Fannin Jr.","Jordan Addison","Quentin Johnston","Khalil Shakir","Houston","Hunter Henry","Harrison Butker","Jacory Croskey-Merritt"] },
+  { manager: "Nate", players: ["James Cook III","De'Von Achane","Garrett Wilson","Emeka Egbuka","Jaylen Waddle","Sam LaPorta","DK Metcalf","Dak Prescott","Jaylen Warren","Joe Burrow","Mark Andrews","Rashid Shaheed","Will Lutz","Green Bay","Jordyn Tyson"] },
+  { manager: "Hunter", players: ["Justin Jefferson","Christian McCaffrey","Javonte Williams","Josh Allen","Zay Flowers","DJ Moore","Parker Washington","Tucker Kraft","Rachaad White","George Kittle","Matthew Golden","Blake Corum","Kenneth Gainwell","Pittsburgh","Cairo Santos"] }
+] as const;
