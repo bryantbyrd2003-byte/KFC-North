@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getLeagueSeason } from "@/lib/espn";
+import { canonicalManagerIds, getLeagueSeason } from "@/lib/espn";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,6 +22,7 @@ export async function GET(_request: Request, context: { params: Promise<{ league
   const seasons = results.flatMap(result => result.season?.status === "ok" ? [result.season] : []);
   // 2024 league-owned records were not preserved; exclude that season from all official career totals.
   const officialSeasons = seasons.filter(season => season.season !== 2024);
+  const canonicalIds = canonicalManagerIds(officialSeasons);
   const managers = new Map<string, any>();
   const teamOwners = new Map<string, string[]>();
   // Confirmed commissioner-provided aliases for ESPN account display names.
@@ -40,7 +41,7 @@ export async function GET(_request: Request, context: { params: Promise<{ league
       // not duplicated when ESPN lists co-managers on one franchise.
       const primaryManagerId = ids[0];
       if (primaryManagerId) {
-        const id = primaryManagerId;
+        const id = canonicalIds.get(primaryManagerId) || primaryManagerId;
         const rawOwnerName = team.ownerName?.trim() || "";
         const normalizedOwnerName = rawOwnerName.toLowerCase();
         const aliasedOwnerName = managerNameAliases[normalizedOwnerName];
@@ -58,7 +59,7 @@ export async function GET(_request: Request, context: { params: Promise<{ league
         row.seasonsSet.add(String(season.season));
         managers.set(id, row);
       }
-      teamOwners.set(season.season + ":" + team.id, ids.slice(0, 1));
+      teamOwners.set(season.season + ":" + team.id, ids.length ? [canonicalIds.get(ids[0]) || ids[0]] : []);
     }
   }
   const rivalries = new Map<string, any>();
@@ -87,7 +88,7 @@ export async function GET(_request: Request, context: { params: Promise<{ league
   const seasonTeamRows = officialSeasons.flatMap(season =>
     season.teams.map(team => ({
       year: season.season, teamName: team.name, manager: team.ownerName || "Manager unavailable",
-      managerId: team.ownerIds?.[0] || null, wins: team.wins, losses: team.losses, ties: team.ties,
+      managerId: team.ownerIds?.[0] ? (canonicalIds.get(team.ownerIds[0]) || team.ownerIds[0]) : null, wins: team.wins, losses: team.losses, ties: team.ties,
       pointsFor: team.pointsFor, pointsAgainst: team.pointsAgainst,
       winPct: (team.wins + team.ties * .5) / Math.max(1, team.wins + team.losses + team.ties)
     }))
