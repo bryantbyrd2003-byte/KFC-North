@@ -59,6 +59,13 @@ export default function PublicManagerProfilePage(){
      <div><b>{seasons.length}</b><span>SEASONS ON FILE</span><small>2019–2026 archive</small></div>
     </div>
     <div className="profile-secondary-stats"><div><span>POINTS FOR</span><b>{totals.pointsFor.toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:1})}</b></div><div><span>POINTS AGAINST</span><b>{totals.pointsAgainst.toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:1})}</b></div><div><span>BEST FINISH</span><b>{totals.bestFinish?"#"+totals.bestFinish:"—"}</b></div></div>
+    <section className="profile-performance-board">
+     <div className="profile-section-heading"><div><span>CAREER PERFORMANCE</span><h2>By the numbers.</h2></div><small>VERIFIED SEASON DATA</small></div>
+     <div className="profile-performance-grid">
+      <article className="profile-winrate-card"><div className="profile-winrate-ring" style={{"--win-rate":totals.games?Number(totals.winRate):0} as React.CSSProperties}><div><b>{totals.winRate}{totals.games?"%":""}</b><span>WIN RATE</span></div></div><div className="profile-winrate-copy"><b>Career winning percentage</b><p>{totals.games?totals.wins+" wins across "+totals.games+" recorded matchups.": "Verified matchup results will appear here."}</p><small>Wins plus half-credit ties, divided by recorded games.</small></div></article>
+      <article className="profile-scoring-card"><div className="profile-scoring-head"><span>SEASON SCORING</span><b>POINTS FOR</b></div>{seasons.filter(s=>s.season_year!==2024).map(s=>{const peak=Math.max(1,...seasons.filter(x=>x.season_year!==2024).map(x=>Number(x.points_for||0)));return <div className="profile-scoring-row" key={s.season_year}><span>{s.season_year}</span><div><i style={{width:(Number(s.points_for||0)/peak*100)+"%"}}/></div><b>{Number(s.points_for||0).toFixed(0)}</b></div>})}{seasons.filter(s=>s.season_year!==2024).length===0&&<p className="profile-empty">No verified season scoring available.</p>}</article>
+     </div>
+    </section>
     <section className="profile-trophy-section"><div className="profile-section-heading"><div><span>HARDWARE</span><h2>Championship cabinet.</h2></div><strong>{totals.championships}× CHAMPION</strong></div>
      {championshipSeasons.length?<div className="profile-trophy-grid">{championshipSeasons.map(s=><article className="profile-trophy" key={s.season_year}><div className="profile-trophy-icon">🏆</div><div><b>{s.season_year} CHAMPION</b><span>{s.team_name}</span></div></article>)}</div>:<p className="profile-empty">No verified championships are currently recorded.</p>}
     </section>
