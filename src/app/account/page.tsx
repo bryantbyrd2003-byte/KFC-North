@@ -68,6 +68,6 @@ export default function AccountPage() {
       <button type="submit" disabled={busy}>{busy?"Saving…":"Save profile"}</button>
     </form>}
     {ready&&message&&<p className="auth-message" role="status">{message}</p>}
-    <p className="auth-foot"><Link href="/">Return to the league</Link></p>
+    <p className="auth-foot"><Link href={"/managers/"+encodeURIComponent(profile.username)}>View public profile</Link> · <Link href="/">Return to the league</Link></p>
   </section></main>;
 }
