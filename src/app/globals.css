@@ -484,3 +484,26 @@ button:hover,.secondary:hover,.archive-switch button:hover{filter:brightness(1.1
 .team-franchise-card:hover .team-crest,.huddle-matchup-card:hover .huddle-team-mark{transform:translateY(-2px) rotate(-2deg);box-shadow:0 8px 18px #0006}
 .team-crest,.huddle-team-mark{transition:transform .18s,box-shadow .18s}
 @media(max-width:600px){.team-franchise-card{min-height:190px}.team-franchise-stats{gap:5px}.team-franchise-stats b{font-size:10px}.power-team-crest{width:28px;height:28px;flex-basis:28px}.power-team-info{gap:6px}}
+
+
+/* Weekly storytelling and season-long power ranking history */
+.huddle-story-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:18px}
+.huddle-story-grid article{display:grid;gap:6px;min-width:0;padding:13px;border:1px solid #3c4653;border-radius:7px;background:linear-gradient(145deg,#202832,#131922)}
+.huddle-story-grid article>span{color:#e8bd68;font-size:7px;font-weight:1000;letter-spacing:1px}
+.huddle-story-grid article>b{overflow-wrap:anywhere;font-size:12px}
+.huddle-story-grid article>small{color:#96a2b1;font-size:9px}
+.power-history-panel{display:grid;gap:12px;padding:18px;border:1px solid #354151;border-radius:10px;background:linear-gradient(145deg,#19222c,#10151c)}
+.power-history-scroll{max-width:100%;overflow-x:auto;border:1px solid #303b49;border-radius:7px}
+.power-history-table{width:100%;min-width:620px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.power-history-table th,.power-history-table td{padding:10px 11px;border-bottom:1px solid #2c3642;text-align:center;font-size:9px}
+.power-history-table th{background:#202a35;color:#e8bd68;font-size:8px;font-weight:1000;letter-spacing:.6px;white-space:nowrap}
+.power-history-table th:first-child,.power-history-table td:first-child{position:sticky;left:0;z-index:1;min-width:145px;text-align:left;background:#18212b}
+.power-history-table td:first-child{display:table-cell}
+.power-history-table td:first-child b,.power-history-table td:first-child small{display:block}
+.power-history-table td:first-child b{font-size:10px;color:#f0f2f5}
+.power-history-table td:first-child small{margin-top:4px;color:#8996a6;font-size:8px}
+.power-history-table td{color:#b9c4d0}
+.power-history-table .power-history-first{color:#f1c66d;font-weight:1000;background:#4a3824}
+.power-history-table .power-history-last{color:#ff8993}
+.power-history-note{margin:0;color:#8996a6;font-size:9px;line-height:1.6}
+@media(max-width:600px){.huddle-story-grid{grid-template-columns:1fr}.power-history-panel{padding:12px}}
