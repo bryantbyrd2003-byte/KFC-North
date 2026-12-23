@@ -104,9 +104,39 @@ export async function getLeagueSeason(leagueId: number, season: number, leagueNa
   const historical = `${BASE}/leagueHistory/${leagueId}?seasonId=${season}`;
   let result = await requestSeason(primary, scoringPeriodId);
   let endpoint = primary;
-  if (result.kind === "missing" && season < new Date().getFullYear()) {
-    result = await requestSeason(historical, scoringPeriodId);
-    endpoint = historical;
+  if (season < new Date().getFullYear()) {
+    const shouldTryArchive = result.kind === "missing" ||
+      (result.kind === "ok" &&
+        Array.isArray(result.data.teams) &&
+        result.data.teams.length > 0 &&
+        result.data.teams.every((team: any) => {
+          const record = team.record?.overall;
+          return !record ||
+            (Number(record.wins ?? 0) === 0 &&
+             Number(record.losses ?? 0) === 0 &&
+             Number(record.ties ?? 0) === 0 &&
+             Number(record.pointsFor ?? 0) === 0 &&
+             Number(record.pointsAgainst ?? 0) === 0);
+        }));
+    if (shouldTryArchive) {
+      const archived = await requestSeason(historical, scoringPeriodId);
+      if (archived.kind === "ok") {
+        const archivedHasRecords = (archived.data.teams || []).some((team: any) => {
+          const record = team.record?.overall;
+          return record && (
+            Number(record.wins ?? 0) > 0 ||
+            Number(record.losses ?? 0) > 0 ||
+            Number(record.ties ?? 0) > 0 ||
+            Number(record.pointsFor ?? 0) > 0 ||
+            Number(record.pointsAgainst ?? 0) > 0
+          );
+        });
+        if (archivedHasRecords || result.kind === "missing") {
+          result = archived;
+          endpoint = historical;
+        }
+      }
+    }
   }
   const base = { leagueId, season, name: leagueName, endpoint, fetchedAt: new Date().toISOString() };
 
