@@ -560,3 +560,83 @@ td{border-top-color:#303a47}
 .huddle-story-grid article{background:linear-gradient(145deg,#222d39,#141b24);box-shadow:inset 0 1px #ffffff0a}
 @media(max-width:700px){.top{align-items:flex-start;flex-direction:column}.top-actions{width:100%;align-items:flex-start}.auth-entry{flex-wrap:wrap}.hero{margin-top:12px}.power-history-table{min-width:720px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Flagship presentation: custom league crest, real team marks and manager career graphics */
+.home-lead{position:relative;isolation:isolate;overflow:hidden;min-height:390px;border:1px solid #71323f;background:radial-gradient(ellipse at 78% 48%,#4c1724 0,transparent 42%),linear-gradient(112deg,#17151c 0%,#21131b 56%,#101720 100%);box-shadow:0 24px 65px #0006}
+.home-lead:after{content:"";position:absolute;z-index:-1;inset:auto 0 0;height:4px;background:linear-gradient(90deg,#8c1020,#e21b2d 38%,#e8bd68 72%,transparent)}
+.home-lead-copy{position:relative;z-index:2}
+.home-lead-copy h2{font-size:clamp(38px,5vw,65px);letter-spacing:-2.4px;text-shadow:0 8px 26px #0007}
+.home-lead-copy p{max-width:540px;font-size:13px;line-height:1.8;color:#c0c7d1}
+.home-lead-art{min-height:340px;background:radial-gradient(ellipse at 50% 48%,#702132 0,#321620 42%,transparent 73%)}
+.home-art-ring{width:min(31vw,370px);border:1px solid #e8bd684d;box-shadow:0 0 0 15px #e8bd6808,0 0 0 36px #e8bd6807,0 0 0 62px #e8bd6804,0 0 90px #e21b2d44;animation:kfc-crest-pulse 7s ease-in-out infinite}
+.home-art-emblem{position:relative;z-index:2;width:min(68%,290px);filter:drop-shadow(0 18px 25px #0009);transform:rotate(-5deg);animation:kfc-emblem-float 6s ease-in-out infinite}
+.home-art-emblem svg{display:block;width:100%;height:auto}
+.home-art-word{position:absolute;z-index:3;left:50%;top:52%;transform:translate(-50%,-50%) skew(-8deg);font-size:clamp(34px,4.6vw,65px);line-height:.78;letter-spacing:-4px;text-shadow:0 5px 14px #000b;opacity:.0}
+.home-art-caption{z-index:3;bottom:14px;color:#e6c98f;font-size:8px;letter-spacing:2.3px}
+@keyframes kfc-crest-pulse{0%,100%{transform:scale(.96);opacity:.7}50%{transform:scale(1.04);opacity:1}}
+@keyframes kfc-emblem-float{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-8px) rotate(-2deg)}}
+.team-crest img,.huddle-team-mark img,.power-team-crest img{display:block;width:100%;height:100%;object-fit:contain;padding:3px;border-radius:inherit}
+.team-crest:has(img),.huddle-team-mark:has(img),.power-team-crest:has(img){overflow:hidden;background:linear-gradient(145deg,#26313e,#111720);padding:3px}
+.team-crest:has(img){width:58px;height:58px;flex-basis:58px;border-radius:13px}
+.huddle-team-mark:has(img){border-radius:9px}
+.power-team-crest:has(img){border-radius:8px}
+.huddle-team-mark img{padding:2px}
+.power-team-crest img{padding:2px}
+.team-franchise-card{position:relative;overflow:hidden;box-shadow:0 12px 26px #0003;transition:transform .2s,border-color .2s,box-shadow .2s}
+.team-franchise-card:after{content:"";position:absolute;right:-35px;bottom:-55px;width:150px;height:150px;border:1px solid #ffffff0b;border-radius:50%;box-shadow:0 0 0 18px #ffffff04,0 0 0 38px #ffffff03;pointer-events:none}
+.team-franchise-card:hover{transform:translateY(-4px);border-color:#69798b!important;box-shadow:0 18px 36px #0006}
+.team-franchise-card .team-crest{position:relative;z-index:1;width:62px;height:62px;flex-basis:62px;border-radius:15px;font-size:17px}
+.huddle-matchup-card{position:relative;overflow:hidden}
+.huddle-matchup-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(#e21b2d,#e8bd68);opacity:.85}
+.huddle-contestant{padding:16px 2px}
+.huddle-team-mark{width:42px;height:42px;flex-basis:42px;font-size:16px}
+.power-row-first{position:relative}
+.power-row-first:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(#f6d78e,#b27b2b)}
+.power-team-crest{width:40px;height:40px;flex-basis:40px;border-radius:10px;font-size:10px}
+.manager-profile-shell{background:radial-gradient(ellipse at 50% 0,#421520 0,transparent 45%),#090c11}
+.manager-profile-card{width:min(100%,1120px);padding:clamp(20px,3vw,38px);border-color:#4c3940;background:linear-gradient(145deg,#171d26f5,#0d1118f7);box-shadow:0 28px 90px #0008}
+.profile-topline{padding-bottom:16px;border-bottom:1px solid #303b49}
+.profile-league-chip{border-color:#765a32;background:#292116;color:#edcb84}
+.profile-hero{position:relative;isolation:isolate;overflow:hidden;min-height:210px;margin:24px 0 32px;padding:clamp(22px,3vw,38px);border-color:#60404a;background:radial-gradient(ellipse at 90% 20%,#54202b 0,transparent 45%),linear-gradient(112deg,#202833,#121820 65%,#17141b);box-shadow:0 18px 45px #0004}
+.profile-hero:after{content:"";position:absolute;z-index:-1;right:-60px;top:-130px;width:310px;height:310px;border:1px solid #e8bd6825;border-radius:50%;box-shadow:0 0 0 22px #e8bd6807,0 0 0 48px #e8bd6805}
+.profile-avatar{width:138px;height:138px;flex-basis:138px;border-color:#e8bd68;box-shadow:0 0 0 6px #e8bd6814,0 12px 28px #0008}
+.profile-identity-copy h1{font-size:clamp(38px,5vw,62px);font-weight:1000;letter-spacing:-2.5px;text-shadow:0 7px 24px #0006}
+.profile-identity-copy .auth-kicker{color:#e8bd68}
+.profile-linked{color:#8be0b2}
+.profile-section-heading{margin-top:34px}
+.profile-section-heading>div>span{color:#e8bd68}
+.profile-stat-grid-premium>div{min-height:150px;border-radius:11px;background:linear-gradient(145deg,#202a36,#10161e);box-shadow:inset 0 1px #ffffff0a,0 10px 24px #0003}
+.profile-stat-grid-premium .profile-stat-primary{background:radial-gradient(ellipse at 100% 0,#47202a 0,transparent 65%),linear-gradient(145deg,#202a36,#10161e)}
+.profile-stat-grid-premium .profile-stat-gold{background:radial-gradient(ellipse at 100% 0,#5a421d 0,transparent 65%),linear-gradient(145deg,#28251e,#11161d)}
+.profile-stat-grid-premium b{font-size:clamp(25px,3.5vw,36px)}
+.profile-secondary-stats>div{background:linear-gradient(120deg,#1a232e,#10161e);border-color:#3a4655;padding:16px}
+.profile-secondary-stats b{color:#f0c66d;font-size:16px}
+.profile-trophy-section{padding:20px;border:1px solid #55452e;border-radius:12px;background:radial-gradient(ellipse at 100% 0,#3c2b17 0,transparent 52%),#111720}
+.profile-trophy-section .profile-section-heading{margin-top:0}
+.profile-trophy{min-height:92px;border-color:#896a36;background:linear-gradient(120deg,#3a2b18,#15191e);box-shadow:inset 0 1px #ffffff10,0 8px 20px #0003}
+.profile-trophy-icon{display:grid;place-items:center;width:54px;height:54px;flex:0 0 54px;border:1px solid #96733b;border-radius:13px;background:linear-gradient(145deg,#6c4b1c,#241b11);font-size:28px}
+.profile-season-card{padding:17px;border-color:#3a4655;background:linear-gradient(105deg,#1c2632,#111720);box-shadow:0 6px 16px #0002}
+.profile-season-year b{color:#f0c66d}
+.profile-performance-board{margin-top:30px;padding:20px;border:1px solid #3b4857;border-radius:12px;background:linear-gradient(145deg,#1a2430,#10161e);box-shadow:0 14px 30px #0003}
+.profile-performance-board .profile-section-heading{margin:0 0 16px}
+.profile-performance-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:14px}
+.profile-winrate-card,.profile-scoring-card{display:flex;align-items:center;gap:18px;min-width:0;padding:18px;border:1px solid #354252;border-radius:10px;background:linear-gradient(145deg,#202b38,#111820)}
+.profile-winrate-ring{display:grid;place-items:center;width:142px;height:142px;flex:0 0 142px;border-radius:50%;background:conic-gradient(#e8bd68 calc(var(--win-rate)*1%),#e21b2d calc(var(--win-rate)*1%) 100%,#303b49 0);box-shadow:0 8px 22px #0005}
+.profile-winrate-ring>div{display:grid;place-content:center;gap:4px;width:112px;height:112px;border-radius:50%;background:#111720;text-align:center;box-shadow:inset 0 2px 8px #0008}
+.profile-winrate-ring b{font-size:26px;color:#f1cd7b}
+.profile-winrate-ring span{color:#8e9aaa;font-size:8px;font-weight:1000;letter-spacing:1px}
+.profile-winrate-copy{display:grid;gap:7px;min-width:0}
+.profile-winrate-copy>b{font-size:14px}
+.profile-winrate-copy p{margin:0;color:#c1cad5;font-size:11px;line-height:1.6}
+.profile-winrate-copy small{color:#8794a4;font-size:8px;line-height:1.5}
+.profile-scoring-card{display:grid;align-content:center;gap:12px}
+.profile-scoring-head{display:flex;justify-content:space-between;gap:8px;color:#e8bd68;font-size:8px;font-weight:1000;letter-spacing:1px}
+.profile-scoring-head b{color:#8d9aaa}
+.profile-scoring-row{display:grid;grid-template-columns:38px minmax(0,1fr) 38px;align-items:center;gap:9px;color:#aeb9c8;font-size:9px;font-variant-numeric:tabular-nums}
+.profile-scoring-row>div{height:8px;border-radius:8px;background:#303b49;overflow:hidden}
+.profile-scoring-row i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#a51427,#e63a4e 62%,#e8bd68);box-shadow:0 0 12px #e21b2d44}
+.profile-scoring-row>b{text-align:right;color:#f0f2f5}
+@media(max-width:760px){.home-lead{min-height:0}.home-lead-art{min-height:260px}.profile-performance-grid{grid-template-columns:1fr}.profile-winrate-card{flex-wrap:wrap}.profile-scoring-card{min-height:230px}}
+@media(max-width:560px){.shell{padding-left:14px;padding-right:14px}.home-lead-art{min-height:220px}.home-art-emblem{width:210px}.home-art-ring{width:190px}.team-franchise-card .team-crest{width:50px;height:50px;flex-basis:50px}.manager-profile-card{padding:18px}.profile-hero{flex-direction:column;align-items:flex-start}.profile-avatar{width:94px;height:94px;flex-basis:94px}.profile-winrate-card{gap:14px}.profile-winrate-ring{width:116px;height:116px;flex-basis:116px}.profile-winrate-ring>div{width:92px;height:92px}.profile-winrate-ring b{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.home-art-ring,.home-art-emblem{animation:none}}
