@@ -37,10 +37,12 @@ export async function GET(_request: Request, context: { params: Promise<{ league
   const managerMap = new Map<string, any>();
   const currentYear = new Date().getFullYear();
   const coverage = loaded.map(({ year, status, warning, season }) => ({
-    year, status, warning,
-    annualAwardsStatus: !season || status !== "ok" ? "unavailable" : year < currentYear || (season.teams.length > 0 && season.teams.every((t: any) => Number.isFinite(Number(t.finalRank)) && t.finalRank !== null) && season.matchups.every((g: any) => g.winner !== "PENDING")) ? "final" : "provisional"
+    year, status: year === 2024 ? "league_records_missing" : status,
+    warning: year === 2024 ? "League-owned 2024 records were not preserved; this season is excluded from official awards and Hall of Fame totals." : warning,
+    annualAwardsStatus: year === 2024 || !season || status !== "ok" ? "unavailable" : year < currentYear || (season.teams.length > 0 && season.teams.every((t: any) => Number.isFinite(Number(t.finalRank)) && t.finalRank !== null) && season.matchups.every((g: any) => g.winner !== "PENDING")) ? "final" : "provisional"
   }));
   for (const entry of loaded) {
+    if (entry.year === 2024) continue;
     const season = entry.season;
     if (!season || season.status !== "ok") continue;
     const year = season.season;
