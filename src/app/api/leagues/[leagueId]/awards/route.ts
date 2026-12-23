@@ -227,5 +227,5 @@ export async function GET(_request: Request, context: { params: Promise<{ league
     return { ...m, hofScore, hofEligible, hofBreakdown: { winPctPoints, championshipsPoints, mvpPoints, longevityPoints, annualPoints, playoffPoints, mvpCount, majorAnnualCount } };
   }).sort((a, b) => b.championships - a.championships || b.awards.length - a.awards.length || b.wins - a.wins);
 
-  return NextResponse.json({ leagueId, coverage, seasonsLoaded: loaded.filter(x => x.status === "ok").length, awards, trophyCase });
+  return NextResponse.json({ leagueId, coverage, seasonsLoaded: loaded.filter(x => x.status === "ok" && x.year !== 2024).length, awards, trophyCase });
 }
