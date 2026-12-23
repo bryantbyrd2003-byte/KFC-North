@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
 
 type Team = { id:number; name:string; abbrev?:string; logo?:string; ownerName?:string; ownerIds:string[]; wins:number; losses:number; ties:number; pointsFor:number; pointsAgainst:number; playoffSeed?:number; finalRank?:number };
 type Matchup = { id:number; week:number; homeTeamId:number; awayTeamId:number; homeScore:number; awayScore:number; winner:"HOME"|"AWAY"|"TIE"|"PENDING"; homeProjectedPoints?:number; awayProjectedPoints?:number; homeTopProjectedPlayer?:{name:string;points:number}|null; awayTopProjectedPlayer?:{name:string;points:number}|null };
@@ -50,7 +52,11 @@ export default function Home(){
   const [draftPlayoffArchive,setDraftPlayoffArchive]=useState<any|null>(null);
   const [draftPlayoffLoading,setDraftPlayoffLoading]=useState(false);
   const [draftPlayoffError,setDraftPlayoffError]=useState("");
+  const [signedInEmail,setSignedInEmail]=useState<string|null>(null);
+  const [authReady,setAuthReady]=useState(false);
 
+  useEffect(()=>{let live=true;let supabase:any;try{supabase=createClient();supabase.auth.getUser().then(({data}:{data:{user:any}})=>{if(live){setSignedInEmail(data.user?.email??null);setAuthReady(true);}});const {data:{subscription}}=supabase.auth.onAuthStateChange((_event:string,session:any)=>{if(live)setSignedInEmail(session?.user?.email??null);});return()=>{live=false;subscription.unsubscribe();};}catch{setAuthReady(true);return()=>{live=false;};}},[]);
+  async function handleSignOut(){try{const supabase=createClient();await supabase.auth.signOut();setSignedInEmail(null);}catch{}}
   useEffect(()=>{let live=true;setLoading(true);setError("");setData(null);
     fetch(`/api/leagues/${encodeURIComponent(leagueId)}/${season}?week=${selectedWeek}`)
       .then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.warnings?.join(" ")||d.error||"ESPN data unavailable");return d})
@@ -106,7 +112,7 @@ export default function Home(){
   const nameParts=displayName.split(" ");const nameLead=nameParts.slice(0,-1).join(" ")||displayName;const nameAccent=nameParts.length>1?nameParts[nameParts.length-1]:"";
   const pages:Record<string,string>={"HOME":"League dashboard","WEEKLY HUDDLE":"Weekly Huddle","POWER RANKINGS":"Power rankings","TEAMS":"League teams","RECORD BOOK":"All-time record book","DRAFT HISTORY":"Draft & Playoff Archive","PLAYOFF HISTORY":"Draft & Playoff Archive","AWARDS":"Awards, Championships & Hall of Fame"};
   return <main className="shell">
-    <header className="top"><div><div className="brand">{nameLead} <span>{nameAccent}</span></div><div className="tag">FANTASY FOOTBALL LEAGUE</div></div><div className="top-actions"><div className="tag">LEAGUE ID {leagueId}</div><div className="auth-entry"><a href="/managers">MANAGERS</a><a href="/login">SIGN IN</a><a href="/signup">JOIN</a></div></div></header>
+    <header className="top"><div><div className="brand">{nameLead} <span>{nameAccent}</span></div><div className="tag">FANTASY FOOTBALL LEAGUE</div></div><div className="top-actions"><div className="tag">LEAGUE ID {leagueId}</div><div className="auth-entry"><Link href="/managers">MANAGERS</Link>{signedInEmail?<><Link href="/account">MY ACCOUNT</Link><button type="button" onClick={handleSignOut}>SIGN OUT</button></>:<><Link href="/login">SIGN IN</Link><Link href="/signup">JOIN</Link></>}</div></div></header>
     <nav className="nav">{nav.map(n=><a href="#" key={n} className={(n==="DRAFT & PLAYOFFS"?(tab==="DRAFT HISTORY"||tab==="PLAYOFF HISTORY"):tab===n)?"active":""} onClick={e=>{e.preventDefault();setTab(n==="DRAFT & PLAYOFFS"?"DRAFT HISTORY":n);setSelectedTeamId(null)}}>{n}</a>)}</nav>
     <section className="hero"><div className="eyebrow">THE OFFICIAL HOME OF</div><h1>{nameLead} <span>{nameAccent}</span></h1><div className="tag">WEEKLY MATCHUPS · LEAGUE HISTORY · RECORDS · BRAGGING RIGHTS</div></section>
     <div className="panel"><h2>{pages[tab]}</h2><div className="pad controls">
