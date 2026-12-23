@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient as createUserClient } from "@/lib/supabase/server";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
-import { getLeagueSeason } from "@/lib/espn";
+import { canonicalManagerIds, getLeagueSeason } from "@/lib/espn";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -41,9 +41,10 @@ export async function POST() {
     }
 
     const years = Array.from({ length: 8 }, (_, i) => 2019 + i);
+    const loaded = await Promise.all(years.map(async year => ({ year, season: await getLeagueSeason(leagueId, year, "KFC North") })));
+    const canonicalIds = canonicalManagerIds(loaded.filter(entry => entry.year !== 2024 && entry.season.status === "ok").map(entry => entry.season));
     const report: Array<{year:number;status:string;teams:number;matchups:number;warning?:string}> = [];
-    for (const year of years) {
-      const season = await getLeagueSeason(leagueId, year, "KFC North");
+    for (const { year, season } of loaded) {
       if (season.status !== "ok") {
         report.push({ year, status: season.status, teams: 0, matchups: 0, warning: season.warnings.join(" ") });
         continue;
@@ -56,7 +57,8 @@ export async function POST() {
 
       const managerRows = new Map<string,{league_id:number;id:string;display_name:string}>();
       const teamRows = season.teams.map(team => {
-        const managerId = team.ownerIds?.[0] || null;
+        const rawManagerId = team.ownerIds?.[0] || null;
+        const managerId = rawManagerId ? (canonicalIds.get(rawManagerId) || rawManagerId) : null;
         if (managerId) managerRows.set(managerId, { league_id: league.id, id: managerId, display_name: team.ownerName || managerId });
         return {
           league_id: league.id, season_year: year, espn_team_id: team.id, manager_id: managerId,
