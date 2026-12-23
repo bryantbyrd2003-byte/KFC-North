@@ -31,6 +31,36 @@ function buildWeeklyRankings(teams:Team[], matchups:Matchup[], throughWeek:numbe
   const strength=range(sos),steady=range(consistency);
   return rows.map((r,i)=>({...r,score:wp[i]*.35+pf[i]*.30+strength[i]*.20+steady[i]*.15,rank:0,movement:null,explanation:`Through week ${throughWeek}: ${r.wins}-${r.losses}-${r.ties}, ${fmt(r.scores.length?r.pf/r.scores.length:0)} points per game, ${(sos[i]*100).toFixed(1)}% opponent win rate, and ${fmt(std(r.scores))} points of weekly scoring variation.`})).sort((a,b)=>b.score-a.score).map((r,i)=>({...r,rank:i+1,score:Math.round(r.score*10)/10}));
 }
+
+type ForecastAudit = { games:number; correct:number; pushes:number; accuracy:number|null; rows:Array<{week:number;home:string;away:string;pick:string;actual:string;correct:boolean}> };
+function buildForecastAudit(teams:Team[], matchups:Matchup[]):ForecastAudit {
+  const byId=new Map(teams.map(team=>[team.id,team]));
+  const rows:ForecastAudit["rows"]=[];
+  let pushes=0;
+  const completed=matchups.filter(game=>game.week>0&&game.winner!=="PENDING").sort((a,b)=>a.week-b.week);
+  const priorScores=new Map<number,number[]>();
+  for(const game of completed){
+    const home=byId.get(game.homeTeamId),away=byId.get(game.awayTeamId);
+    if(!home||!away)continue;
+    const homePrior=priorScores.get(home.id)||[],awayPrior=priorScores.get(away.id)||[];
+    if(homePrior.length>=2&&awayPrior.length>=2&&game.winner!=="TIE"){
+      const estimate=(scores:number[])=>{
+        const recent=scores.slice(-3);
+        const average=scores.reduce((sum,value)=>sum+value,0)/scores.length;
+        const recentAverage=recent.reduce((sum,value)=>sum+value,0)/recent.length;
+        return recentAverage*.6+average*.4;
+      };
+      const pick=estimate(homePrior)>=estimate(awayPrior)?"HOME":"AWAY";
+      const correct=pick===game.winner;
+      rows.push({week:game.week,home:home.name,away:away.name,pick:pick==="HOME"?home.name:away.name,actual:game.winner==="HOME"?home.name:away.name,correct});
+    }else if(game.winner==="TIE")pushes++;
+    const h=priorScores.get(home.id)||[];h.push(game.homeScore);priorScores.set(home.id,h);
+    const a=priorScores.get(away.id)||[];a.push(game.awayScore);priorScores.set(away.id,a);
+  }
+  const correct=rows.filter(row=>row.correct).length;
+  return {games:rows.length,correct,pushes,accuracy:rows.length?correct/rows.length:null,rows};
+}
+
 export default function Home(){
   const [leagueId,setLeagueId]=useState("91558362");
   const [season,setSeason]=useState(2026);
@@ -100,6 +130,7 @@ export default function Home(){
   const weeklyRankings=useMemo(()=>buildWeeklyRankings(teams,matchups,currentWeek),[teams,matchups,currentWeek]);
   const previousRankings=useMemo(()=>currentWeek>1?buildWeeklyRankings(teams,matchups,currentWeek-1):[],[teams,matchups,currentWeek]);
   const weeklyCompleted=matchups.filter(m=>m.week>0&&m.week<=currentWeek&&m.winner!=="PENDING").length;
+  const forecastAudit=useMemo(()=>buildForecastAudit(teams,matchups),[teams,matchups]);
   const rankedWithMovement=weeklyRankings.map(r=>({...r,movement:currentWeek>1?(previousRankings.find(p=>p.team.id===r.team.id)?.rank??r.rank)-r.rank:null}));
   const biggestRiser=[...rankedWithMovement].sort((a,b)=>(b.movement??0)-(a.movement??0))[0];
   const biggestSlide=[...rankedWithMovement].sort((a,b)=>(a.movement??0)-(b.movement??0))[0];
@@ -225,6 +256,7 @@ export default function Home(){
         {(m.homeTopProjectedPlayer||m.awayTopProjectedPlayer)&&<div className="huddle-player-notes">{m.homeTopProjectedPlayer&&<span>★ {m.homeTopProjectedPlayer.name} · {fmt(m.homeTopProjectedPlayer.points)}</span>}{m.awayTopProjectedPlayer&&<span>★ {m.awayTopProjectedPlayer.name} · {fmt(m.awayTopProjectedPlayer.points)}</span>}</div>}
       </article>)}</div>}
       <div className="huddle-recap"><div className="home-kicker">THE WEEKLY RECAP · WEEK {selectedWeek}</div><h3>{completedWeekly.length?"The week had its say.":"The story is still unfolding."}</h3><p>{completedWeekly.length?("Across "+completedWeekly.length+" completed matchups, the league put up "+fmt(totalWeeklyPoints)+" combined points. "+(highestScorer?highestScorer.team?.name+" led the slate with "+fmt(highestScorer.score)+" points":"")+". "+(biggestMargin?"The biggest statement win belonged to "+(biggestMargin.homeScore>biggestMargin.awayScore?biggestMargin.home?.name:biggestMargin.away?.name)+", by "+Math.abs(biggestMargin.homeScore-biggestMargin.awayScore).toFixed(1)+" points. ":"")+(closestWeekly?"The closest contest was "+closestWeekly.home?.name+" vs. "+closestWeekly.away?.name+", decided by "+Math.abs(closestWeekly.homeScore-closestWeekly.awayScore).toFixed(1)+" points.":"") ):"Final scores will power the weekly recap once matchups are complete."}</p><div className="huddle-story-grid"><article><span>TOP PERFORMANCE</span><b>{highestScorer?highestScorer.team?.name:"—"}</b><small>{highestScorer?fmt(highestScorer.score)+" points":"Awaiting final scores"}</small></article><article><span>LOW SCORE</span><b>{lowestScorer?lowestScorer.team?.name:"—"}</b><small>{lowestScorer?fmt(lowestScorer.score)+" points":"Awaiting final scores"}</small></article><article><span>BIGGEST MARGIN</span><b>{biggestMargin?(biggestMargin.homeScore>biggestMargin.awayScore?biggestMargin.home?.name:biggestMargin.away?.name):"—"}</b><small>{biggestMargin?fmt(Math.abs(biggestMargin.homeScore-biggestMargin.awayScore))+" point win":"Awaiting final scores"}</small></article><article className="huddle-upset-story"><span>UPSET WATCH</span><b>{upsetGame?upsetGame.winner.name:"No upset flagged"}</b><small>{upsetGame?"Beat "+upsetGame.loser.name+" despite the weaker pre-week record":"No clear underdog win in completed games"}</small></article></div></div>
+      <section className="archive-block forecast-audit"><h3>Forecast accountability · historical backtest</h3><p className="muted">A separate pre-week test using only results available before each matchup: 60% last-three scoring average and 40% full-season-to-date scoring average. A pick is made only after both teams have at least two prior games. Ties are excluded as pushes. This is not the live ESPN-projection model above.</p><div className="cards"><article className="card"><b>{forecastAudit.accuracy===null?"—":(forecastAudit.accuracy*100).toFixed(1)+"%"}</b><span className="muted">PICK ACCURACY</span></article><article className="card"><b>{forecastAudit.correct}/{forecastAudit.games}</b><span className="muted">CORRECT PICKS</span></article><article className="card"><b>{forecastAudit.pushes}</b><span className="muted">TIES · NO PICK</span></article></div>{forecastAudit.rows.length?<details className="award-occurrences"><summary>View every audited prediction</summary><table><thead><tr><th>WEEK</th><th>MATCHUP</th><th>PRE-WEEK PICK</th><th>ACTUAL WINNER</th><th>RESULT</th></tr></thead><tbody>{forecastAudit.rows.map((row,i)=><tr key={row.week+"-"+i}><td>{row.week}</td><td>{row.home} vs. {row.away}</td><td>{row.pick}</td><td>{row.actual}</td><td><b>{row.correct?"CORRECT":"INCORRECT"}</b></td></tr>)}</tbody></table></details>:<div className="muted">Not enough prior completed games are available to score historical picks yet.</div>}</section>
       <div className="huddle-model-note"><b>HOW THE MODEL WORKS</b><span>Version 1 weighs ESPN projected-score differential (60%), recent scoring form (20%), season scoring average (15%) and head-to-head history (5%). These are directional estimates, not calibrated betting probabilities. If ESPN does not provide projections for both teams, the model withholds its pick.</span></div>
     </section>}
     {data?.status==="ok"&&!loading&&tab==="POWER RANKINGS"&&<section className="power-hub">
