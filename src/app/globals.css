@@ -156,3 +156,57 @@ button{cursor:pointer}
 .import-report>div span{color:#c3c9d3}
 .import-report small{grid-column:1/-1;color:#e8b86a;line-height:1.5}
 @media(max-width:560px){.import-report>div{grid-template-columns:50px 1fr 1fr}.import-report>div span:last-of-type{grid-column:2}}
+
+
+/* Manager profile: broadcast-style career presentation */
+.manager-profile-shell{align-items:start;padding-top:42px;padding-bottom:42px}
+.manager-profile-card{width:min(100%,1040px);padding:clamp(22px,4vw,46px);background:linear-gradient(145deg,#1a2029f7,#0c1016f8);border-color:#414957;box-shadow:0 28px 100px #0009}
+.profile-topline{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.profile-league-chip{padding:7px 10px;border:1px solid #4b5360;border-radius:999px;color:#aeb8c7;font-size:9px;font-weight:900;letter-spacing:1.3px}
+.profile-hero{display:flex;align-items:center;gap:26px;margin:42px 0 44px;padding:28px;border:1px solid #343d49;border-radius:13px;background:radial-gradient(ellipse at 0 0,#303743 0,#1a2029 48%,#11161e 100%)}
+.profile-avatar{width:128px;height:128px;flex-basis:128px;border-width:3px}
+.profile-identity-copy{min-width:0}
+.profile-identity-copy .auth-kicker{margin:0 0 8px}
+.profile-identity-copy h1{font-size:clamp(36px,6vw,58px);letter-spacing:-2px}
+.profile-identity-copy .profile-linked,.profile-identity-copy .profile-unlinked{font-size:10px;letter-spacing:1.2px}
+.profile-identity-copy .public-bio{margin:15px 0 0;padding:12px 0 0;border:0;font-size:13px}
+.profile-section-heading{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:30px 0 15px}
+.profile-section-heading>div>span{color:#ff6875;font-size:9px;font-weight:1000;letter-spacing:2px}
+.profile-section-heading h2{font-size:clamp(22px,3vw,29px);font-style:italic;letter-spacing:-.5px;margin:5px 0 0}
+.profile-section-heading>small,.profile-section-heading>strong{color:#aeb8c7;font-size:9px;font-weight:900;letter-spacing:1px;text-align:right}
+.profile-section-heading>strong{color:#f0c46b}
+.profile-stat-grid-premium{gap:12px}
+.profile-stat-grid-premium>div{min-height:132px;padding:19px 16px;align-content:center;background:linear-gradient(145deg,#171e28,#0e131a);border-color:#3b4654;position:relative;overflow:hidden}
+.profile-stat-grid-premium>div:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:#536071}
+.profile-stat-grid-premium .profile-stat-primary:before{background:linear-gradient(90deg,#e21b2d,#ff7580)}
+.profile-stat-grid-premium .profile-stat-gold{border-color:#765a2b;background:linear-gradient(145deg,#2b2419,#12161c)}
+.profile-stat-grid-premium .profile-stat-gold:before{background:linear-gradient(90deg,#8c6427,#f4d17c)}
+.profile-stat-grid-premium b{font-size:clamp(22px,3.2vw,31px);font-style:italic;white-space:nowrap}
+.profile-stat-grid-premium .profile-stat-gold b{color:#f1c76e}
+.profile-stat-grid-premium span{font-size:9px;letter-spacing:1px}
+.profile-stat-grid-premium small{color:#8792a1;font-size:9px}
+.profile-secondary-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 34px}
+.profile-secondary-stats>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border:1px solid #303946;border-radius:7px;background:#0e131a}
+.profile-secondary-stats span{color:#8f9aaa;font-size:9px;font-weight:900;letter-spacing:.9px}
+.profile-secondary-stats b{font-size:14px;color:#e7ebf1;font-variant-numeric:tabular-nums}
+.profile-trophy-section,.profile-history-section{border-top:1px solid #303946;padding-top:5px;margin-top:30px}
+.profile-trophy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.profile-trophy{display:flex;align-items:center;gap:15px;padding:18px;border:1px solid #80622e;border-radius:9px;background:radial-gradient(ellipse at 0 0,#493619 0,#211c16 52%,#12161c 100%)}
+.profile-trophy-icon{font-size:34px;filter:drop-shadow(0 4px 8px #0008)}
+.profile-trophy>div:last-child{display:grid;gap:5px}
+.profile-trophy b{color:#f2cb76;font-size:12px;letter-spacing:.8px}
+.profile-trophy span{color:#c7ced8;font-size:11px}
+.profile-empty{padding:16px;border:1px dashed #424b58;border-radius:8px;color:#9da7b5;font-size:12px}
+.profile-season-list-premium{gap:9px}
+.profile-season-card{display:grid;grid-template-columns:1.15fr 1.5fr .9fr .9fr .9fr;gap:12px;align-items:center;padding:15px 16px;border:1px solid #343e4b;border-radius:8px;background:linear-gradient(100deg,#171e27,#10151c);transition:border-color .15s,transform .15s}
+.profile-season-card:hover{border-color:#596779;transform:translateY(-1px)}
+.profile-season-year,.profile-season-team,.profile-season-record,.profile-season-points{display:grid;gap:5px;min-width:0}
+.profile-season-year b{font-size:17px}
+.profile-season-year span,.profile-season-team span,.profile-season-record span,.profile-season-points span{color:#8994a3;font-size:8px;font-weight:900;letter-spacing:.8px}
+.profile-season-year span{color:#e7bb63}
+.profile-season-team b{font-size:12px;overflow-wrap:anywhere}
+.profile-season-record b,.profile-season-points b{font-size:13px;font-variant-numeric:tabular-nums}
+.profile-season-incomplete{border-color:#74572b;background:linear-gradient(100deg,#282116,#11151b)}
+.profile-season-incomplete .profile-season-year span{color:#efbd65}
+@media(max-width:760px){.profile-season-card{grid-template-columns:1fr 1fr;gap:14px}.profile-season-year{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #303946;padding-bottom:9px}.profile-season-team{grid-column:1/-1}.profile-secondary-stats{grid-template-columns:1fr}.profile-secondary-stats>div{padding:11px 13px}}
+@media(max-width:560px){.profile-topline{align-items:flex-start;flex-direction:column}.profile-hero{align-items:flex-start;gap:16px;padding:18px;margin:28px 0}.profile-avatar{width:76px;height:76px;flex-basis:76px}.profile-identity-copy h1{font-size:31px}.profile-identity-copy .profile-linked{line-height:1.5}.profile-stat-grid-premium{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-stat-grid-premium>div{min-height:115px;padding:13px 10px}.profile-stat-grid-premium b{font-size:22px}.profile-trophy-grid{grid-template-columns:1fr}.profile-section-heading{align-items:flex-start;flex-direction:column}.profile-section-heading>small,.profile-section-heading>strong{text-align:left}}
