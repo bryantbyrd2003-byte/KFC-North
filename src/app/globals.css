@@ -80,3 +80,25 @@ button{cursor:pointer}
 .archive-switch{display:flex;gap:10px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
 .archive-switch button{border:1px solid var(--line);border-radius:8px;padding:9px 14px;background:#202631;color:#e8edf5;font-weight:700;cursor:pointer}
 .archive-switch button.active{background:var(--gold);border-color:var(--gold);color:#151515}
+
+/* Account entry and authentication screens */
+.auth-entry{display:flex;align-items:center;gap:9px}
+.auth-entry a,.auth-entry button{border:1px solid #555d69;border-radius:7px;padding:10px 14px;font-size:11px;font-weight:900;letter-spacing:.7px}
+.auth-entry a:last-child{background:linear-gradient(110deg,#ed263a,#a80d1b);border-color:#d92739}
+.auth-shell{min-height:100svh;display:grid;place-items:center;padding:28px 16px;background:radial-gradient(ellipse at 50% 0%,#3b1118 0,#111016 42%,#07080b 80%)}
+.auth-card{width:min(100%,480px);padding:clamp(22px,5vw,42px);border:1px solid #48414a;border-radius:15px;background:linear-gradient(145deg,#1b2029f5,#0d1015f7);box-shadow:0 24px 90px #0009}
+.auth-back{font-size:12px;font-weight:1000;letter-spacing:1.4px;color:#f2f3f5}
+.auth-kicker{margin:38px 0 8px;color:#ff6875;font-size:10px;font-weight:1000;letter-spacing:2.5px}
+.auth-card h1{margin:0;font-size:clamp(32px,7vw,44px);font-style:italic;letter-spacing:-1.5px}
+.auth-subtitle{color:#aeb4bf;font-size:13px;line-height:1.6;margin:12px 0 26px}
+.auth-form{display:grid;gap:16px}
+.auth-form label{display:grid;gap:8px;color:#e5e7eb;font-size:11px;font-weight:900;letter-spacing:.5px}
+.auth-form input{width:100%;padding:13px 14px;border:1px solid #424b58;border-radius:7px;background:#0b0f15;color:white;outline:none}
+.auth-form input:focus{border-color:#ed3447;box-shadow:0 0 0 3px #ed344722}
+.auth-form small{color:#929baa;font-size:10px;font-weight:500;letter-spacing:0}
+.auth-form button{margin-top:7px;padding:14px;border:0;border-radius:7px;background:linear-gradient(110deg,#ed263a,#a80d1b);color:white;font-weight:1000;letter-spacing:1px}
+.auth-form button:disabled{opacity:.6;cursor:wait}
+.auth-message{padding:12px;border:1px solid #80622e;border-radius:7px;background:#2b2113;color:#f3d18d;font-size:12px;line-height:1.5}
+.auth-foot{margin:22px 0 0;color:#aeb4bf;font-size:12px;text-align:center}
+.auth-foot a{color:#ff6875;font-weight:900}
+@media(max-width:600px){.auth-entry a,.auth-entry button{padding:8px 10px;font-size:10px}}
