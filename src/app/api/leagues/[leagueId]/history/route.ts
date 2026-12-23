@@ -60,7 +60,9 @@ export async function GET(_request: Request, context: { params: Promise<{ league
     }
   }
   const rivalries = new Map<string, any>();
-  for (const season of seasons) for (const game of season.matchups) {
+  for (const season of seasons) {
+    if (season.season === 2024) continue;
+    for (const game of season.matchups) {
     if (game.winner === "PENDING" || !game.homeTeamId || !game.awayTeamId) continue;
     const homeIds = teamOwners.get(season.season + ":" + game.homeTeamId) || [];
     const awayIds = teamOwners.get(season.season + ":" + game.awayTeamId) || [];
@@ -76,6 +78,7 @@ export async function GET(_request: Request, context: { params: Promise<{ league
       else row.winsB++;
       rivalries.set(key, row);
     }
+  }
   }
   const sorted = [...managers.values()].map(m => ({ ...m, name: m.name || "Manager name unavailable", teamNameHistory: [...m.teamNameHistory.entries()].map(([teamName, usedIn]) => ({ teamName, seasons: usedIn.sort((a:number,b:number)=>a-b) })).sort((a,b)=>a.seasons[0]-b.seasons[0]), teamNames: [...m.teamNameHistory.keys()], seasons: m.seasonsSet.size, winPct: (m.wins + m.ties * .5) / Math.max(1, m.wins + m.losses + m.ties) })).sort((a,b) => b.wins-a.wins || b.pointsFor-a.pointsFor);
   const nameById = new Map(sorted.map(m => [m.id,m.name]));
