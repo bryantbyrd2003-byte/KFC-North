@@ -97,6 +97,31 @@ async function requestSeason(endpoint: string, scoringPeriodId?: number) {
   return { kind: "ok" as const, data, diagnostic };
 }
 
+
+/**
+ * Consolidate duplicate Braden ESPN accounts under the account with the
+ * greatest number of distinct seasons in the supplied archive. ESPN IDs
+ * remain the identity key for everyone else; team names are never used.
+ */
+export function canonicalManagerIds(seasons: Pick<LeagueSeason, "season" | "teams">[]): Map<string, string> {
+  const seasonsById = new Map<string, Set<number>>();
+  for (const season of seasons) {
+    for (const team of season.teams) {
+      const id = team.ownerIds?.[0];
+      if (!id || (team.ownerName || "").trim().toLowerCase() !== "braden") continue;
+      const years = seasonsById.get(id) || new Set<number>();
+      years.add(season.season);
+      seasonsById.set(id, years);
+    }
+  }
+  const ranked = [...seasonsById.entries()].sort((a, b) =>
+    b[1].size - a[1].size || a[0].localeCompare(b[0])
+  );
+  if (ranked.length < 2) return new Map();
+  const canonicalId = ranked[0][0];
+  return new Map(ranked.slice(1).map(([id]) => [id, canonicalId]));
+}
+
 export async function getLeagueSeason(leagueId: number, season: number, leagueName = "Fantasy League", scoringPeriodId?: number): Promise<LeagueSeason> {
   if (!Number.isSafeInteger(leagueId) || leagueId <= 0) throw new Error("A valid numeric ESPN league ID is required.");
   if (!Number.isInteger(season) || season < 2019 || season > 2035) throw new Error("Season must be between 2019 and 2035.");
