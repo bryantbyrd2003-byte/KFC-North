@@ -83,10 +83,41 @@ export async function GET(_request: Request, context: { params: Promise<{ league
   const sorted = [...managers.values()].map(m => ({ ...m, name: m.name || "Manager name unavailable", teamNameHistory: [...m.teamNameHistory.entries()].map(([teamName, usedIn]) => ({ teamName, seasons: usedIn.sort((a:number,b:number)=>a-b) })).sort((a,b)=>a.seasons[0]-b.seasons[0]), teamNames: [...m.teamNameHistory.keys()], seasons: m.seasonsSet.size, winPct: (m.wins + m.ties * .5) / Math.max(1, m.wins + m.losses + m.ties) })).sort((a,b) => b.wins-a.wins || b.pointsFor-a.pointsFor);
   const nameById = new Map(sorted.map(m => [m.id,m.name]));
   const headToHead = [...rivalries.values()].filter(r => r.games >= 1).map(r => ({ ...r, managerA: nameById.get(r.idA) || r.idA, managerB: nameById.get(r.idB) || r.idB })).sort((a,b) => b.games-a.games);
+  const seasonTeamRows = seasons.filter(season => season.season !== 2024).flatMap(season =>
+    season.teams.map(team => ({
+      year: season.season, teamName: team.name, manager: team.ownerName || "Manager unavailable",
+      managerId: team.ownerIds?.[0] || null, wins: team.wins, losses: team.losses, ties: team.ties,
+      pointsFor: team.pointsFor, pointsAgainst: team.pointsAgainst,
+      winPct: (team.wins + team.ties * .5) / Math.max(1, team.wins + team.losses + team.ties)
+    }))
+  );
+  const weeklyRows = seasons.filter(season => season.season !== 2024).flatMap(season =>
+    season.matchups.filter(game => game.winner !== "PENDING" && game.homeTeamId && game.awayTeamId).flatMap(game => {
+      const home = season.teams.find(team => team.id === game.homeTeamId);
+      const away = season.teams.find(team => team.id === game.awayTeamId);
+      if (!home || !away || !Number.isFinite(game.homeScore) || !Number.isFinite(game.awayScore)) return [];
+      return [
+        { year: season.season, week: game.week, teamName: home.name, manager: home.ownerName || "Manager unavailable", score: game.homeScore, opponent: away.name, opponentScore: game.awayScore, winner: game.winner === "HOME" ? "WIN" : game.winner === "TIE" ? "TIE" : "LOSS" },
+        { year: season.season, week: game.week, teamName: away.name, manager: away.ownerName || "Manager unavailable", score: game.awayScore, opponent: home.name, opponentScore: game.homeScore, winner: game.winner === "AWAY" ? "WIN" : game.winner === "TIE" ? "TIE" : "LOSS" }
+      ];
+    })
+  );
+  const by = <T,>(rows: T[], score: (row: T) => number) => [...rows].sort((a,b) => score(b)-score(a));
+  const records = {
+    highestWeeklyScore: by(weeklyRows, row => row.score)[0] || null,
+    lowestWeeklyScore: [...weeklyRows].sort((a,b) => a.score-b.score)[0] || null,
+    biggestWeeklyWin: by(weeklyRows.filter(row => row.winner === "WIN"), row => row.score-row.opponentScore)[0] || null,
+    closestMatchup: [...weeklyRows.filter(row => row.winner !== "TIE")].sort((a,b) => Math.abs(a.score-a.opponentScore)-Math.abs(b.score-b.opponentScore))[0] || null,
+    mostSeasonPoints: by(seasonTeamRows, row => row.pointsFor)[0] || null,
+    fewestSeasonPointsAgainst: [...seasonTeamRows].sort((a,b) => a.pointsAgainst-b.pointsAgainst)[0] || null,
+    mostSeasonWins: by(seasonTeamRows, row => row.wins)[0] || null,
+    bestSeasonWinPct: [...seasonTeamRows].filter(row => row.wins+row.losses+row.ties >= 10).sort((a,b) => b.winPct-a.winPct)[0] || null
+  };
   return NextResponse.json({
     leagueId, seasonsLoaded: seasons.length, coverage,
     managers: sorted,
     scoringLeaders: [...sorted].sort((a,b) => b.pointsFor-a.pointsFor).slice(0,10),
-    headToHead
+    headToHead,
+    records
   });
 }
