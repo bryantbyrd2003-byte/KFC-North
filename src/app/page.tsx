@@ -297,6 +297,7 @@ export default function Home(){
         <div className="archive-block hof-room">
           <h2>🏛️ KFC North Hall of Fame</h2>
           <div className="pad muted">The Hall of Fame recognizes sustained excellence, not one-week scoring spikes. Weekly awards earn zero HOF points. The first induction cannot occur until after the league completes season 10. No one is inducted automatically; eligible candidates require a league vote.</div>
+          <div className="pad muted hof-data-integrity"><b>Historical integrity:</b> 2024 is excluded from official awards, manager career totals, and Hall of Fame scoring because the league-owned records were not preserved. Missing data does not count as a completed season.</div>
           <div className="cards">
             <article className="card"><b>8 seasons</b><span className="muted">MINIMUM EXPERIENCE</span></article>
             <article className="card"><b>52.5%</b><span className="muted">MINIMUM CAREER WIN RATE</span></article>
@@ -305,7 +306,7 @@ export default function Home(){
           </div>
           <h3 className="pad">Candidacy leaderboard</h3>
           <div className="pad muted">HOF score is a career résumé score, not a literal probability of election. Playoff credit is withheld until actual postseason participation can be verified from ESPN bracket matchups.</div>
-          <table><thead><tr><th>MANAGER</th><th>HOF SCORE</th><th>CAREER WIN %</th><th>TITLES</th><th>SEASONS</th><th>STATUS</th></tr></thead><tbody>{awardArchive.trophyCase.slice().sort((a:any,b:any)=>b.hofScore-a.hofScore).map((m:any)=><tr key={m.id}><td><b>{m.name}</b></td><td><b>{m.hofScore.toFixed(1)}%</b></td><td>{(m.winPct*100).toFixed(1)}%</td><td>{m.championships}</td><td>{m.completedSeasons??m.seasons.length}</td><td>{m.hofEligible?"Eligible for future vote":(m.completedSeasons??m.seasons.length)<8?"Needs more seasons":m.winPct<.525?"Below win-rate floor":m.hofScore<75?"Building résumé":"Needs qualifying accomplishment"}</td></tr>)}</tbody></table>
+          <table><thead><tr><th>MANAGER</th><th>HOF SCORE</th><th>CAREER WIN %</th><th>TITLES</th><th>SEASONS</th><th>STATUS</th></tr></thead><tbody>{awardArchive.trophyCase.slice().sort((a:any,b:any)=>b.hofScore-a.hofScore).map((m:any)=><tr key={m.id}><td><b>{m.name}</b></td><td><b>{m.hofScore.toFixed(1)} / 100</b></td><td>{(m.winPct*100).toFixed(1)}%</td><td>{m.championships}</td><td>{m.completedSeasons??m.seasons.length}</td><td>{m.hofEligible?"Eligible for future vote":(m.completedSeasons??m.seasons.length)<8?"Needs more seasons":m.winPct<.525?"Below win-rate floor":m.hofScore<75?"Building résumé":"Needs qualifying accomplishment"}</td></tr>)}</tbody></table>
           <h3 className="pad">Scoring constitution · 100 points</h3>
           <table><thead><tr><th>CATEGORY</th><th>MAX POINTS</th><th>SCORING RULE</th></tr></thead><tbody>
             <tr><td>Career winning percentage</td><td>30</td><td>Below 45%: 0; 45–47.9%: 5; 48–49.9%: 10; 50–52.4%: 15; 52.5–54.9%: 20; 55–59.9%: 25; 60%+: 30.</td></tr>
