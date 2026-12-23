@@ -38,7 +38,9 @@ export default function PublicManagerProfilePage(){
   const pointsAgainst=verified.reduce((n,s)=>n+Number(s.points_against||0),0);
   const championships=verified.filter(s=>Number(s.final_rank)===1).length;
   const bestFinish=verified.reduce<number|null>((best,s)=>s.final_rank&&(!best||s.final_rank<best)?s.final_rank:best,null);
-  return {wins,losses,ties,games,winRate:games?((wins+ties*.5)/games*100).toFixed(1):"—",pointsFor,pointsAgainst,championships,bestFinish};
+  const bestScoringSeason=verified.reduce<TeamSeason|null>((best,s)=>!best||Number(s.points_for)>Number(best.points_for)?s:best,null);
+  const pointDifferential=pointsFor-pointsAgainst;
+  return {wins,losses,ties,games,winRate:games?((wins+ties*.5)/games*100).toFixed(1):"—",pointsFor,pointsAgainst,championships,bestFinish,verifiedSeasons:verified.length,averagePoints:games?pointsFor/games:0,pointDifferential,bestScoringSeason};
  },[seasons]);
 
  if(!profile)return <main className="auth-shell"><section className="auth-card"><Link className="auth-back" href="/">← KFC NORTH</Link><p className="auth-message">{message}</p></section></main>;
@@ -51,14 +53,14 @@ export default function PublicManagerProfilePage(){
     <div className="profile-identity-copy"><p className="auth-kicker">@{profile.username}</p><h1>{profile.display_name}</h1><p className={profile.manager_name?"profile-linked":"profile-unlinked"}>{profile.manager_name?"✓ VERIFIED LEAGUE MANAGER · "+(profile.league_name||"KFC NORTH"):"COMMUNITY PROFILE · NOT YET LINKED"}</p>{profile.bio&&<p className="public-bio">{profile.bio}</p>}</div>
    </div>
    {profile.manager_id?<>
-    <div className="profile-section-heading"><div><span>CAREER OVERVIEW</span><h2>The résumé.</h2></div><small>{seasons.length} seasons in archive</small></div>
+    <div className="profile-section-heading"><div><span>CAREER OVERVIEW</span><h2>The résumé.</h2></div><small>{totals.verifiedSeasons} verified seasons · 2024 excluded</small></div>
     <div className="profile-stat-grid profile-stat-grid-premium">
      <div className="profile-stat-primary"><b>{totals.wins}-{totals.losses}-{totals.ties}</b><span>CAREER RECORD</span><small>{totals.games} games recorded</small></div>
      <div><b>{totals.winRate}{totals.games?"%":""}</b><span>WIN RATE</span><small>Including half-credit ties</small></div>
      <div className="profile-stat-gold"><b>{totals.championships}</b><span>LEAGUE TITLES</span><small>Verified first-place finishes</small></div>
-     <div><b>{seasons.length}</b><span>SEASONS ON FILE</span><small>2019–2026 archive</small></div>
+     <div><b>{totals.verifiedSeasons}</b><span>VERIFIED SEASONS</span><small>2024 excluded from official totals</small></div>
     </div>
-    <div className="profile-secondary-stats"><div><span>POINTS FOR</span><b>{totals.pointsFor.toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:1})}</b></div><div><span>POINTS AGAINST</span><b>{totals.pointsAgainst.toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:1})}</b></div><div><span>BEST FINISH</span><b>{totals.bestFinish?"#"+totals.bestFinish:"—"}</b></div></div>
+    <div className="profile-secondary-stats"><div><span>POINTS FOR</span><b>{totals.pointsFor.toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:1})}</b></div><div><span>POINTS AGAINST</span><b>{totals.pointsAgainst.toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:1})}</b></div><div><span>BEST FINISH</span><b>{totals.bestFinish?"#"+totals.bestFinish:"—"}</b></div><div><span>POINT DIFFERENTIAL</span><b>{totals.pointDifferential>0?"+":""}{totals.pointDifferential.toFixed(1)}</b></div><div><span>POINTS / GAME</span><b>{totals.averagePoints.toFixed(1)}</b></div></div>
     <section className="profile-performance-board">
      <div className="profile-section-heading"><div><span>CAREER PERFORMANCE</span><h2>By the numbers.</h2></div><small>VERIFIED SEASON DATA</small></div>
      <div className="profile-performance-grid">
@@ -69,7 +71,7 @@ export default function PublicManagerProfilePage(){
     <section className="profile-trophy-section"><div className="profile-section-heading"><div><span>HARDWARE</span><h2>Championship cabinet.</h2></div><strong>{totals.championships}× CHAMPION</strong></div>
      {championshipSeasons.length?<div className="profile-trophy-grid">{championshipSeasons.map(s=><article className="profile-trophy" key={s.season_year}><div className="profile-trophy-icon">🏆</div><div><b>{s.season_year} CHAMPION</b><span>{s.team_name}</span></div></article>)}</div>:<p className="profile-empty">No verified championships are currently recorded.</p>}
     </section>
-    <section className="profile-history-section"><div className="profile-section-heading"><div><span>YEAR BY YEAR</span><h2>Season history.</h2></div><small>Team names preserved by season</small></div>
+    <section className="profile-history-section"><div className="profile-section-heading"><div><span>YEAR BY YEAR</span><h2>Season history.</h2></div><small>{totals.verifiedSeasons} verified seasons · incomplete year retained separately</small></div>
      <div className="profile-season-list profile-season-list-premium">{seasons.map(s=>{
       const incomplete=s.season_year===2024;
       const hasFinish=Number(s.final_rank)>0;
@@ -81,7 +83,7 @@ export default function PublicManagerProfilePage(){
        <div className="profile-season-points"><b>{Number(s.points_against||0).toFixed(1)}</b><span>POINTS AGAINST</span></div>
       </article>;
      })}</div>
-     <p className="profile-footnote">2024 is excluded from career totals because its ESPN archive currently contains an incomplete 0–0 record. 2026 placement remains unverified until final standings are confirmed.</p>
+     <p className="profile-footnote">2024 remains visible as an archive gap but is excluded from all official career totals and performance comparisons. 2026 placement remains unverified until final standings are confirmed.</p>
     </section>
    </>:<p className="auth-message">This account has not yet been connected to an official KFC North manager identity. Career statistics will appear after commissioner verification.</p>}
    <p className="auth-foot"><Link href="/">← Back to KFC North</Link></p>
