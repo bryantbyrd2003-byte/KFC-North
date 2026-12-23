@@ -708,3 +708,9 @@ html{scroll-behavior:smooth}
 @media(max-width:850px){.rivalry-feature-grid{grid-template-columns:1fr 1fr}.newsroom-masthead{flex-wrap:wrap}.newsroom-masthead>small{margin-left:auto}}
 @media(max-width:600px){.rivalry-feature-grid,.newsroom-columns{grid-template-columns:1fr;padding:12px}.newsroom-masthead{margin:12px}.newsroom-lead{margin:12px;padding:22px}.newsroom-note{margin:12px}.nav{scroll-snap-type:x proximity}.nav a{scroll-snap-align:start}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+
+/* Connected manager identity links */
+.manager-inline-link{display:inline-flex;align-items:center;gap:5px;color:#f0cf88;text-decoration:none;border-bottom:1px solid #8b6d3a;transition:color .18s,border-color .18s,text-shadow .18s}
+.manager-inline-link:hover{color:#fff0c5;border-color:#e8bd68;text-shadow:0 0 14px #e8bd6840}
+.manager-inline-link:focus-visible{outline:2px solid #e8bd68;outline-offset:3px;border-radius:3px}
