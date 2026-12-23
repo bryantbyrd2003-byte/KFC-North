@@ -86,3 +86,75 @@ create table if not exists league_awards (
 );
 create index if not exists league_awards_season_idx on league_awards(league_id, season_year);
 create index if not exists league_awards_manager_idx on league_awards(league_id, recipient_manager_id);
+
+-- Public manager profiles and authenticated account-to-manager links.
+-- This schema targets Supabase PostgreSQL (auth.users / auth.uid()).
+create table if not exists public.profiles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  username text not null unique check (username ~ '^[a-zA-Z0-9_]{3,24}$'),
+  display_name text not null check (char_length(trim(display_name)) between 1 and 60),
+  bio text not null default '' check (char_length(bio) <= 500),
+  avatar_url text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.manager_account_links (
+  league_id bigint not null references public.leagues(id) on delete cascade,
+  manager_id text not null,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  linked_at timestamptz not null default now(),
+  linked_by uuid references auth.users(id),
+  primary key (league_id, manager_id),
+  unique (league_id, user_id),
+  foreign key (league_id, manager_id) references public.managers(league_id, id) on delete cascade
+);
+
+create index if not exists manager_account_links_user_idx
+  on public.manager_account_links(user_id);
+
+-- Profiles are public; account ownership is required for profile writes.
+alter table public.profiles enable row level security;
+create policy "Profiles are publicly readable"
+  on public.profiles for select using (true);
+create policy "Users create their own profile"
+  on public.profiles for insert to authenticated
+  with check (auth.uid() = user_id);
+create policy "Users update their own profile"
+  on public.profiles for update to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+-- A manager identity is linked by the commissioner, never self-asserted by a
+-- newly registered account. This prevents users claiming another manager's
+-- historical statistics, trophies, or rivalry record.
+create or replace function public.is_league_commissioner(target_league_id bigint)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.league_members lm
+    where lm.league_id = target_league_id
+      and lm.user_id = auth.uid()
+      and lm.role in ('owner', 'commissioner')
+  );
+$$;
+
+alter table public.manager_account_links enable row level security;
+create policy "Users and commissioners can view manager links"
+  on public.manager_account_links for select to authenticated
+  using (user_id = auth.uid() or public.is_league_commissioner(league_id));
+create policy "Commissioners create manager links"
+  on public.manager_account_links for insert to authenticated
+  with check (public.is_league_commissioner(league_id));
+create policy "Commissioners update manager links"
+  on public.manager_account_links for update to authenticated
+  using (public.is_league_commissioner(league_id))
+  with check (public.is_league_commissioner(league_id));
+create policy "Commissioners remove manager links"
+  on public.manager_account_links for delete to authenticated
+  using (public.is_league_commissioner(league_id));
