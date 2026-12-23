@@ -138,7 +138,7 @@ export default function Home(){
           </div>
           <div className="home-lead-art" aria-hidden="true"><div className="home-art-ring"/><div className="home-art-word">KFC<br/><b>NORTH</b></div><div className="home-art-caption">EST. 2019 · BUILT ON BRAGGING RIGHTS</div></div>
         </section>
-        <div className="home-stat-strip">
+        {season===2024?<div className="home-gap-warning"><span className="home-kicker">HISTORICAL RECORD NOTICE</span><h3>2024 is not part of the official record.</h3><p>The league’s 2024 records were not preserved. We are intentionally leaving standings, scores, awards and manager statistics blank rather than presenting incomplete or misleading numbers.</p></div>:<>        <div className="home-stat-strip">
           <div><span>TEAMS IN THE LEAGUE</span><b>{teams.length}</b><small>ONE DIVISION. PLENTY OF DRAMA.</small></div>
           <div><span>GAMES ON THE SCHEDULE</span><b>{matchups.length}</b><small>{weeklyCompleted} COMPLETED THROUGH WEEK {currentWeek}</small></div>
           <div><span>POINTS LEADER</span><b className="home-stat-name">{scoringLeader?.ownerName||"—"}</b><small>{scoringLeader?fmt(scoringLeader.pointsFor)+" TOTAL POINTS":"NO VERIFIED SCORING DATA"}</small></div>
@@ -164,6 +164,7 @@ export default function Home(){
           <div className="home-matchup-cta"><span>Want the full breakdown, projections and weekly recap?</span><button type="button" onClick={()=>setTab("WEEKLY HUDDLE")}>OPEN WEEKLY HUDDLE ↗</button></div>
         </section>
         <section className="home-bottom-banner"><div><span className="home-kicker">THE HISTORY IS STILL BEING WRITTEN</span><h2>Legends aren't given.<br/><em>They're earned on Sundays.</em></h2><p>Check the record book, revisit the draft room, and see who has their name on the trophy.</p></div><div className="home-bottom-links"><button type="button" onClick={()=>setTab("AWARDS")}>🏆 CHAMPIONS & AWARDS</button><button type="button" onClick={()=>setTab("DRAFT HISTORY")}>DRAFT & PLAYOFF ARCHIVE ↗</button></div></section>
+        </>}
         <div className="home-data-note">OFFICIAL LEAGUE DATA · {season===2024?"2024 league records were not preserved and are intentionally excluded from verified statistics.":"Statistics shown are sourced from the selected ESPN season."}</div>
       </div>;
     })()}
