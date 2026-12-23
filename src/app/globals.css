@@ -129,3 +129,17 @@ button{cursor:pointer}
 .profile-season-list>div{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;padding:12px;border:1px solid #343b46;border-radius:6px;background:#11161e;font-size:11px}
 .profile-season-list span{color:#c2c8d2;text-align:right}
 @media(max-width:560px){.public-profile-identity{gap:14px}.public-avatar{width:76px;height:76px;flex-basis:76px}.profile-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-season-list>div{grid-template-columns:repeat(2,1fr)}.profile-season-list span{text-align:left}}
+
+.managers-directory{width:min(100%,820px)}
+.manager-directory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
+.manager-directory-card{display:flex;align-items:center;gap:13px;position:relative;padding:14px;border:1px solid #39414d;border-radius:9px;background:#11161e;min-width:0}
+.manager-directory-card:hover{border-color:#a92a3a;background:#171c25}
+.directory-avatar{width:52px;height:52px;flex:0 0 52px;border-radius:50%;object-fit:cover;border:1px solid #9c2b39}
+.directory-placeholder{display:grid;place-items:center;background:#252c37;color:#fff;font-weight:1000;font-size:20px}
+.manager-directory-card>div:nth-child(2){display:grid;gap:4px;min-width:0}
+.manager-directory-card b{font-size:14px}
+.manager-directory-card span:not(.directory-arrow){font-size:10px;color:#aeb4bf}
+.manager-directory-card small{font-size:8px;letter-spacing:.7px;font-weight:900;color:#e5b34e}
+.manager-directory-card p{font-size:10px;color:#c0c6d0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px;margin:2px 0 0}
+.directory-arrow{margin-left:auto;color:#e5b34e}
+@media(max-width:650px){.manager-directory-grid{grid-template-columns:1fr}}
