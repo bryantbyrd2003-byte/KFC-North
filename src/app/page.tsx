@@ -189,7 +189,7 @@ export default function Home(){
       {weeklyCompleted===0?<div className="power-empty">The power board is waiting on completed matchup results. Once ESPN supplies final scores, the rankings will take shape.</div>:<>
         <div className="power-board-heading"><div><span className="home-kicker">THE WEEKLY POWER BOARD</span><h3>Who's really running the league?</h3></div><span>WEEK {currentWeek} · {season}</span></div>
         <div className="power-leaderboard">{rankedWithMovement.map(r=><article className={"power-row"+(r.rank===1?" power-row-first":"")} key={r.team.id}>
-          <div className="power-rank-number">{String(r.rank).padStart(2,"0")}</div><div className="power-team-info"><b>{r.team.name}</b><span>{r.team.ownerName||"KFC North manager"}</span></div>
+          <div className="power-rank-number">{String(r.rank).padStart(2,"0")}</div><div className="power-team-info"><span className="power-team-crest">{r.team.name.split(/\s+/).map((w:string)=>w[0]).join("").slice(0,3).toUpperCase()}</span><div><b>{r.team.name}</b><span>{r.team.ownerName||"KFC North manager"}</span></div></div>
           <div className="power-record"><b>{r.wins}-{r.losses}-{r.ties}</b><span>RECORD</span></div>
           <div className="power-bar-wrap"><div className="power-bar-label"><span>POWER INDEX</span><b>{r.score.toFixed(1)}</b></div><div className="power-bar"><i style={{width:Math.max(2,r.score)+"%"}}/></div></div>
           <div className={"power-movement"+(r.movement!==null&&r.movement>0?" power-up":r.movement!==null&&r.movement<0?" power-down":"")}>{r.movement===null?"—":r.movement>0?"↑ "+r.movement:r.movement<0?"↓ "+Math.abs(r.movement):"—"}<small>MOVE</small></div>
