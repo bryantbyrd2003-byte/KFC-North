@@ -110,3 +110,22 @@ button{cursor:pointer}
 .auth-form textarea{width:100%;resize:vertical;min-height:100px;padding:13px 14px;border:1px solid #424b58;border-radius:7px;background:#0b0f15;color:white;font:inherit;outline:none}
 .auth-form textarea:focus{border-color:#ed3447;box-shadow:0 0 0 3px #ed344722}
 @media(max-width:700px){.top-actions{gap:10px;flex-direction:column;align-items:flex-end}.top-actions>.tag{display:none}.auth-entry{gap:6px}}
+
+.public-profile-card{width:min(100%,720px)}
+.public-profile-identity{display:flex;align-items:center;gap:22px;margin:34px 0 22px}
+.public-profile-identity h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:0}
+.public-avatar{width:104px;height:104px;flex:0 0 104px;border-radius:50%;object-fit:cover;border:2px solid #b82b3b;background:#242a35}
+.avatar-placeholder{display:grid;place-items:center;font-size:40px;font-weight:1000;color:#fff}
+.profile-linked,.profile-unlinked{font-size:9px;font-weight:1000;letter-spacing:1px;margin:10px 0 0;color:#e5b34e}
+.profile-unlinked{color:#aeb4bf}
+.public-bio{color:#d3d7df;font-size:14px;line-height:1.7;padding:16px 0 22px;border-top:1px solid #343b46;border-bottom:1px solid #343b46;margin:22px 0}
+.profile-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.profile-stat-grid>div{padding:17px 12px;border:1px solid #39414d;border-radius:8px;background:#11161e;display:grid;gap:7px}
+.profile-stat-grid b{font-size:clamp(19px,3vw,27px);font-style:italic}
+.profile-stat-grid span{font-size:9px;font-weight:900;letter-spacing:.8px;color:#aeb4bf}
+.profile-footnote{font-size:10px;color:#929baa;line-height:1.5;margin:12px 0 22px}
+.profile-history-title{font-size:17px;font-style:italic;margin:20px 0 12px}
+.profile-season-list{display:grid;gap:7px}
+.profile-season-list>div{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;padding:12px;border:1px solid #343b46;border-radius:6px;background:#11161e;font-size:11px}
+.profile-season-list span{color:#c2c8d2;text-align:right}
+@media(max-width:560px){.public-profile-identity{gap:14px}.public-avatar{width:76px;height:76px;flex-basis:76px}.profile-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-season-list>div{grid-template-columns:repeat(2,1fr)}.profile-season-list span{text-align:left}}
