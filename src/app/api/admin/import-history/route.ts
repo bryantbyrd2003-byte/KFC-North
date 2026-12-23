@@ -17,15 +17,18 @@ export async function POST() {
       .from("leagues").select("id,name").eq("espn_league_id", leagueId).single();
     if (leagueError || !league) return NextResponse.json({ error: "KFC North is not registered in this database." }, { status: 404 });
 
-    const { data: membership, error: memberError } = await userClient
-      .from("league_members").select("role").eq("league_id", league.id).eq("user_id", user.id).maybeSingle();
-    if (memberError || !membership || !["owner","commissioner"].includes(membership.role))
-      return NextResponse.json({ error: "Commissioner permission is required." }, { status: 403 });
-
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const secret = process.env.SUPABASE_SECRET_KEY;
     if (!url || !secret) return NextResponse.json({ error: "Server-side SUPABASE_SECRET_KEY is missing. Add it to Netlify environment variables; never expose it in browser code." }, { status: 503 });
     const admin = createAdminClient(url, secret, { auth: { autoRefreshToken: false, persistSession: false } });
+
+    // Check the authenticated user's membership with the server-only client.
+    // The normal user's SELECT policy may hide their own league_members row,
+    // which otherwise produces a false "Commissioner permission is required."
+    const { data: membership, error: memberError } = await admin
+      .from("league_members").select("role").eq("league_id", league.id).eq("user_id", user.id).maybeSingle();
+    if (memberError || !membership || !["owner","commissioner"].includes(membership.role))
+      return NextResponse.json({ error: "Commissioner permission is required." }, { status: 403 });
 
     const years = Array.from({ length: 8 }, (_, i) => 2019 + i);
     const report: Array<{year:number;status:string;teams:number;matchups:number;warning?:string}> = [];
