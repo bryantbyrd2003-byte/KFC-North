@@ -640,3 +640,6 @@ td{border-top-color:#303a47}
 @media(max-width:760px){.home-lead{min-height:0}.home-lead-art{min-height:260px}.profile-performance-grid{grid-template-columns:1fr}.profile-winrate-card{flex-wrap:wrap}.profile-scoring-card{min-height:230px}}
 @media(max-width:560px){.shell{padding-left:14px;padding-right:14px}.home-lead-art{min-height:220px}.home-art-emblem{width:210px}.home-art-ring{width:190px}.team-franchise-card .team-crest{width:50px;height:50px;flex-basis:50px}.manager-profile-card{padding:18px}.profile-hero{flex-direction:column;align-items:flex-start}.profile-avatar{width:94px;height:94px;flex-basis:94px}.profile-winrate-card{gap:14px}.profile-winrate-ring{width:116px;height:116px;flex-basis:116px}.profile-winrate-ring>div{width:92px;height:92px}.profile-winrate-ring b{font-size:21px}}
 @media(prefers-reduced-motion:reduce){.home-art-ring,.home-art-emblem{animation:none}}
+
+/* Reliable percentage-driven career ring */
+.profile-winrate-ring{background:conic-gradient(#e8bd68 var(--win-rate),#303b49 0)}
