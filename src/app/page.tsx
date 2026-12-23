@@ -11,18 +11,25 @@ const nav=["HOME","WEEKLY HUDDLE","POWER RANKINGS","TEAMS","RIVALRY CENTER","NEW
 const years=Array.from({length:8},(_,i)=>2019+i);
 const fmt=(n:number)=>n.toFixed(1);
 function buildWeeklyRankings(teams:Team[], matchups:Matchup[], throughWeek:number):Snapshot[]{
-  const stats=new Map<number,{wins:number;losses:number;ties:number;pf:number;pa:number}>();
-  teams.forEach(t=>stats.set(t.id,{wins:0,losses:0,ties:0,pf:0,pa:0}));
-  matchups.filter(m=>m.week>0&&m.week<=throughWeek&&m.winner!=="PENDING"&&stats.has(m.homeTeamId)&&stats.has(m.awayTeamId)).forEach(m=>{
+  const stats=new Map<number,{wins:number;losses:number;ties:number;pf:number;pa:number;scores:number[];opponents:number[]}>();
+  teams.forEach(t=>stats.set(t.id,{wins:0,losses:0,ties:0,pf:0,pa:0,scores:[],opponents:[]}));
+  const completed=matchups.filter(m=>m.week>0&&m.week<=throughWeek&&m.winner!=="PENDING"&&stats.has(m.homeTeamId)&&stats.has(m.awayTeamId));
+  completed.forEach(m=>{
     const h=stats.get(m.homeTeamId)!;const a=stats.get(m.awayTeamId)!;
-    h.pf+=m.homeScore;h.pa+=m.awayScore;a.pf+=m.awayScore;a.pa+=m.homeScore;
+    h.pf+=m.homeScore;h.pa+=m.awayScore;h.scores.push(m.homeScore);h.opponents.push(m.awayTeamId);
+    a.pf+=m.awayScore;a.pa+=m.homeScore;a.scores.push(m.awayScore);a.opponents.push(m.homeTeamId);
     if(m.winner==="TIE"){h.ties++;a.ties++;}else if(m.winner==="HOME"){h.wins++;a.losses++;}else{a.wins++;h.losses++;}
   });
   const rows=teams.map(team=>({team,...stats.get(team.id)!}));
+  const pct=(r:typeof rows[number])=>(r.wins+r.ties*.5)/Math.max(1,r.wins+r.losses+r.ties);
+  const mean=(v:number[])=>v.length?v.reduce((s,n)=>s+n,0)/v.length:0;
+  const std=(v:number[])=>v.length?Math.sqrt(mean(v.map(n=>(n-mean(v))**2))):0;
+  const sos=rows.map(r=>mean(r.opponents.map(id=>{const o=stats.get(id);return o?(o.wins+o.ties*.5)/Math.max(1,o.wins+o.losses+o.ties):.5;})));
+  const consistency=rows.map(r=>-std(r.scores));
   const range=(values:number[])=>{const lo=Math.min(...values),hi=Math.max(...values);return values.map(v=>hi===lo?50:(v-lo)/(hi-lo)*100);};
-  const wp=range(rows.map(r=>r.wins+r.losses+r.ties?(r.wins+r.ties*.5)/(r.wins+r.losses+r.ties):0));
-  const pf=range(rows.map(r=>r.pf));const pa=range(rows.map(r=>-r.pa));
-  return rows.map((r,i)=>({...r,score:wp[i]*.45+pf[i]*.4+pa[i]*.15,rank:0,movement:null,explanation:`Through week ${throughWeek}: ${r.wins}-${r.losses}-${r.ties}, ${fmt(r.pf)} points scored, ${fmt(r.pa)} allowed.`})).sort((a,b)=>b.score-a.score).map((r,i)=>({...r,rank:i+1,score:Math.round(r.score*10)/10}));
+  const wp=range(rows.map(pct)),pf=range(rows.map(r=>r.scores.length?r.pf/r.scores.length:0));
+  const strength=range(sos),steady=range(consistency);
+  return rows.map((r,i)=>({...r,score:wp[i]*.35+pf[i]*.30+strength[i]*.20+steady[i]*.15,rank:0,movement:null,explanation:`Through week ${throughWeek}: ${r.wins}-${r.losses}-${r.ties}, ${fmt(r.scores.length?r.pf/r.scores.length:0)} points per game, ${(sos[i]*100).toFixed(1)}% opponent win rate, and ${fmt(std(r.scores))} points of weekly scoring variation.`})).sort((a,b)=>b.score-a.score).map((r,i)=>({...r,rank:i+1,score:Math.round(r.score*10)/10}));
 }
 export default function Home(){
   const [leagueId,setLeagueId]=useState("91558362");
@@ -232,6 +239,7 @@ export default function Home(){
           <div className={"power-movement"+(r.movement!==null&&r.movement>0?" power-up":r.movement!==null&&r.movement<0?" power-down":"")}>{r.movement===null?"—":r.movement>0?"↑ "+r.movement:r.movement<0?"↓ "+Math.abs(r.movement):"—"}<small>MOVE</small></div>
           <div className="power-scoring"><span>{fmt(r.pf)} PF</span><span>{fmt(r.pa)} PA</span></div>
         </article>)}</div>
+      <div className="power-index-method"><b>POWER INDEX FORMULA · 100 POINTS</b><span>35% win percentage · 30% average points per game · 20% strength of schedule (opponents’ win percentage) · 15% scoring consistency (lower week-to-week variation scores higher). Every component is normalized across league teams through the selected week. Only completed matchups count; this is a comparative power ranking, not a game-outcome probability.</span></div>
         <section className="power-history-panel">
           <div className="power-board-heading"><div><span className="home-kicker">THE SEASON IN MOTION</span><h3>Power rankings history</h3></div><span>{rankingTimeline.length} VERIFIED WEEKLY SNAPSHOTS</span></div>
           {rankingTimeline.length<2?<div className="power-empty">Rank movement history will appear after at least two weeks have completed results.</div>:<><div className="power-trend-list">{rankingHistoryTeams.map(row=><article key={row.team.id}><div><b>{row.team.name}</b><small>{row.team.ownerName||"Manager"} · #{row.positions[row.positions.length-1]??"—"}</small></div><svg viewBox="0 0 120 30" role="img" aria-label={row.team.name+" ranking trend"}><polyline points={row.positions.map((position,index)=>position===null?null:(index/(Math.max(1,row.positions.length-1))*116+2)+" "+(3+(position-1)/Math.max(1,weeklyRankings.length-1)*23)).filter(Boolean).join(" ")} fill="none" stroke="#e8bd68" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg></article>)}</div><div className="power-history-scroll"><table className="power-history-table"><thead><tr><th>TEAM / MANAGER</th>{rankingTimeline.map(entry=><th key={entry.week}>WK {entry.week}</th>)}</tr></thead><tbody>{rankingHistoryTeams.map(row=><tr key={row.team.id}><td><b>{row.team.name}</b><small>{row.team.ownerName||"KFC North manager"}</small></td>{row.positions.map((position,index)=><td key={rankingTimeline[index].week} className={position===1?"power-history-first":position!==null&&position<=3?"power-history-podium":position!==null&&position>Math.ceil(weeklyRankings.length/2)?"power-history-lower":""}>{position===null?"—":String(position).padStart(2,"0")}</td>)}</tr>)}</tbody></table></div></>}
