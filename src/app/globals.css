@@ -449,3 +449,38 @@ button:hover,.secondary:hover,.archive-switch button:hover{filter:brightness(1.1
 .power-analysis-card p{margin:0;color:#9ba8b8;font-size:9px;line-height:1.6}
 @media(max-width:850px){.huddle-matchup-grid{grid-template-columns:1fr}.power-row{grid-template-columns:35px minmax(110px,1fr) 65px minmax(90px,.8fr) 45px}.power-scoring{display:none}.power-analysis-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.huddle-hero,.power-hero{align-items:stretch;flex-direction:column}.huddle-week-control,.power-week-control{min-width:0}.huddle-metrics,.power-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.huddle-section-heading,.power-board-heading{align-items:flex-start;flex-direction:column}.power-row{grid-template-columns:30px minmax(0,1fr) 55px 45px;gap:8px;padding:11px 9px}.power-bar-wrap{grid-column:2/4;grid-row:2}.power-record{grid-column:3;grid-row:1}.power-movement{grid-column:4;grid-row:1}.power-team-info{grid-column:2;grid-row:1}.power-rank-number{grid-column:1;grid-row:1}.power-team-info>b{font-size:10px}.power-team-info>span{font-size:8px}.huddle-projection{grid-template-columns:1fr 1fr}}
+
+
+/* Franchise identity kit — monograms, team colors and broadcast graphic hierarchy */
+.team-franchise-card{display:grid;gap:14px;min-height:210px;text-align:left;cursor:pointer;border-color:#3a4655!important;background:linear-gradient(145deg,#1b2430,#10151d)!important}
+.team-franchise-card:before{height:3px;opacity:1}
+.team-franchise-tone-0:before{background:linear-gradient(90deg,#e21b2d,#f0c66d)}
+.team-franchise-tone-1:before{background:linear-gradient(90deg,#3478b8,#a5d5ff)}
+.team-franchise-tone-2:before{background:linear-gradient(90deg,#3e9a74,#b3e5c9)}
+.team-franchise-tone-3:before{background:linear-gradient(90deg,#8a63bd,#d8c1ff)}
+.team-franchise-tone-4:before{background:linear-gradient(90deg,#c17b36,#f4d49b)}
+.team-franchise-top{display:flex;justify-content:space-between;color:#8794a4;font-size:8px;font-weight:1000;letter-spacing:1.2px}
+.team-franchise-top i{color:#e8bd68;font-size:14px;font-style:normal}
+.team-franchise-main{display:flex;align-items:center;gap:13px;min-width:0}
+.team-crest{display:grid;place-items:center;flex:0 0 54px;width:54px;height:54px;border:1px solid #596779;border-radius:12px;background:linear-gradient(145deg,#303b49,#151b24);color:#f1c66d;font-size:16px;font-weight:1000;font-style:italic;letter-spacing:-.5px;box-shadow:inset 0 1px #ffffff15,0 7px 16px #0004}
+.team-franchise-tone-1 .team-crest{color:#a5d5ff;border-color:#416c91;background:linear-gradient(145deg,#203c54,#131b25)}
+.team-franchise-tone-2 .team-crest{color:#a5e0c0;border-color:#3e755e;background:linear-gradient(145deg,#1c3b30,#131b20)}
+.team-franchise-tone-3 .team-crest{color:#d8c1ff;border-color:#705b8c;background:linear-gradient(145deg,#352747,#171923)}
+.team-franchise-tone-4 .team-crest{color:#f4d49b;border-color:#88613c;background:linear-gradient(145deg,#49301d,#19191a)}
+.team-franchise-name{display:grid;gap:5px;min-width:0}
+.team-franchise-name b{font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+.team-franchise-name small{color:#98a5b5;font-size:9px}
+.team-franchise-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 0;border-top:1px solid #303b49;border-bottom:1px solid #303b49}
+.team-franchise-stats>span{display:grid;gap:4px;min-width:0}
+.team-franchise-stats b{font-size:12px;color:#f0c66d;font-variant-numeric:tabular-nums}
+.team-franchise-stats small{color:#8794a4;font-size:7px;font-weight:1000;letter-spacing:.6px}
+.team-franchise-card .team-link{color:#c6d0dc;font-size:8px;font-weight:1000;letter-spacing:1px}
+.huddle-team-mark{display:grid;place-items:center;border-radius:10px;font-size:11px;font-style:italic;letter-spacing:-.5px;background:linear-gradient(145deg,#303b49,#171e28);border-color:#667487;color:#f0c66d;box-shadow:inset 0 1px #ffffff18,0 4px 12px #0004}
+.power-team-info{display:flex;align-items:center;gap:10px}
+.power-team-crest{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid #5d6878;border-radius:8px;background:linear-gradient(145deg,#313d4b,#171e27);color:#e9c16f;font-size:9px;font-weight:1000;font-style:italic}
+.power-team-info>div{display:grid;gap:4px;min-width:0}
+.power-team-info>div>b{font-size:12px}
+.power-team-info>div>span{color:#8996a6;font-size:9px}
+.team-franchise-card:hover .team-crest,.huddle-matchup-card:hover .huddle-team-mark{transform:translateY(-2px) rotate(-2deg);box-shadow:0 8px 18px #0006}
+.team-crest,.huddle-team-mark{transition:transform .18s,box-shadow .18s}
+@media(max-width:600px){.team-franchise-card{min-height:190px}.team-franchise-stats{gap:5px}.team-franchise-stats b{font-size:10px}.power-team-crest{width:28px;height:28px;flex-basis:28px}.power-team-info{gap:6px}}
