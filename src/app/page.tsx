@@ -121,11 +121,52 @@ export default function Home(){
     </div></div>
     {loading&&<div className="panel"><div className="pad">Connecting to ESPN and loading {season} league data…</div></div>}
     {error&&!loading&&<div className="error"><b>ESPN data could not be verified.</b><p>{error}</p><small>No sample statistics are substituted. Some historical or private leagues may require server-side ESPN authentication.</small></div>}
-    {data?.status==="ok"&&!loading&&tab==="HOME"&&<>
-      <div className="cards"><div className="card"><b>{teams.length}</b><span className="muted">LEAGUE TEAMS</span></div><div className="card"><b>{matchups.length}</b><span className="muted">SCHEDULE ENTRIES</span></div><div className="card"><b>{season}</b><span className="muted">SEASON LOADED</span></div></div>
-      <div className="grid" style={{marginTop:16}}><section className="panel"><h2>Standings</h2><table><thead><tr><th>TEAM</th><th>W-L-T</th><th>PF</th><th>PA</th></tr></thead><tbody>{teams.map(t=><tr key={t.id}><td><b>{t.name}</b></td><td>{t.wins}-{t.losses}-{t.ties}</td><td>{fmt(t.pointsFor)}</td><td>{fmt(t.pointsAgainst)}</td></tr>)}</tbody></table></section><section className="panel"><h2>Power index</h2><table><thead><tr><th>#</th><th>TEAM</th><th>SCORE</th></tr></thead><tbody>{rankings.map(t=><tr key={t.id}><td>{t.rank}</td><td>{t.name}</td><td><b>{t.score}</b></td></tr>)}</tbody></table></section></div>
-      <section className="panel"><h2>Matchup schedule</h2><div className="pad muted">Imported {matchups.length} matchup records. Select Power Rankings to explore weekly performance.</div></section>
-    </>}
+    {data?.status==="ok"&&!loading&&tab==="HOME"&&(()=>{
+      const rankedTeams=teams.slice().sort((a,b)=>b.wins-a.wins||b.pointsFor-a.pointsFor);
+      const featured=rankedTeams[0];
+      const scoringLeader=teams.slice().sort((a,b)=>b.pointsFor-a.pointsFor)[0];
+      const defensiveLeader=teams.slice().sort((a,b)=>a.pointsAgainst-b.pointsAgainst)[0];
+      const homeGames=weeklyMatchups.slice(0,4);
+      const seasonLabel=season===2024?"ARCHIVE INCOMPLETE · NO VERIFIED STATS":season+" SEASON";
+      return <div className="home-hub">
+        <section className="home-lead">
+          <div className="home-lead-copy">
+            <div className="home-kicker"><span className="live-dot"/> THE KFC NORTH FRONT OFFICE <span className="home-season-chip">{seasonLabel}</span></div>
+            <h2>Every week has a story.<br/><em>Make yours count.</em></h2>
+            <p>The matchups, the movement, the rivalries and the receipts. This is where the KFC North season lives.</p>
+            <div className="home-actions"><button type="button" onClick={()=>setTab("WEEKLY HUDDLE")}>ENTER THE WEEKLY HUDDLE <span>↗</span></button><button type="button" className="home-secondary" onClick={()=>setTab("RECORD BOOK")}>EXPLORE LEAGUE HISTORY</button></div>
+          </div>
+          <div className="home-lead-art" aria-hidden="true"><div className="home-art-ring"/><div className="home-art-word">KFC<br/><b>NORTH</b></div><div className="home-art-caption">EST. 2019 · BUILT ON BRAGGING RIGHTS</div></div>
+        </section>
+        <div className="home-stat-strip">
+          <div><span>TEAMS IN THE LEAGUE</span><b>{teams.length}</b><small>ONE DIVISION. PLENTY OF DRAMA.</small></div>
+          <div><span>GAMES ON THE SCHEDULE</span><b>{matchups.length}</b><small>{weeklyCompleted} COMPLETED THROUGH WEEK {currentWeek}</small></div>
+          <div><span>POINTS LEADER</span><b className="home-stat-name">{scoringLeader?.ownerName||"—"}</b><small>{scoringLeader?fmt(scoringLeader.pointsFor)+" TOTAL POINTS":"NO VERIFIED SCORING DATA"}</small></div>
+          <div><span>TOP RECORD</span><b className="home-stat-record">{featured?featured.wins+"-"+featured.losses+"-"+featured.ties:"—"}</b><small>{featured?.ownerName||"AWAITING RESULTS"}</small></div>
+        </div>
+        <div className="home-section-head"><div><span className="home-kicker">THE LEAGUE AT A GLANCE</span><h2>Inside KFC North</h2></div><span className="home-updated">ESPN DATA · {season}</span></div>
+        <div className="home-main-grid">
+          <section className="home-feature-panel">
+            <div className="home-panel-head"><div><span className="home-kicker">THE FRONT-RUNNER</span><h3>Standings spotlight</h3></div><button type="button" onClick={()=>setTab("POWER RANKINGS")}>FULL RANKINGS ↗</button></div>
+            {rankedTeams.slice(0,5).map((t,i)=><div className={"home-standing-row"+(i===0?" home-standing-first":"")} key={t.id}><b className="home-rank">0{i+1}</b><div className="home-standing-team"><strong>{t.name}</strong><small>{t.ownerName||"KFC North manager"}</small></div><b className="home-standing-record">{t.wins}-{t.losses}-{t.ties}</b><div className="home-standing-points"><span>{fmt(t.pointsFor)} PF</span><div><i style={{width:Math.max(4,Math.min(100,(t.pointsFor/Math.max(1,...teams.map(x=>x.pointsFor)))*100))+"%"}}/></div></div></div>)}
+            <div className="home-panel-foot">Standings reflect the selected ESPN season. Tiebreaks and final placement are shown in the full standings view.</div>
+          </section>
+          <section className="home-feature-panel home-editor-picks">
+            <div className="home-panel-head"><div><span className="home-kicker">NUMBERS DON'T LIE</span><h3>Stat leaders</h3></div><span className="home-mini-icon">✦</span></div>
+            <div className="home-leader-block"><span>OFFENSIVE PACE · POINTS FOR</span><b>{scoringLeader?.ownerName||"—"}</b><strong>{scoringLeader?fmt(scoringLeader.pointsFor):"—"} <small>PTS</small></strong><em>{scoringLeader?.name||"No verified leader"}</em></div>
+            <div className="home-leader-block home-leader-defense"><span>DEFENSIVE STANDARD · POINTS AGAINST</span><b>{defensiveLeader?.ownerName||"—"}</b><strong>{defensiveLeader?fmt(defensiveLeader.pointsAgainst):"—"} <small>PTS ALLOWED</small></strong><em>{defensiveLeader?.name||"No verified leader"}</em></div>
+            <button type="button" className="home-text-link" onClick={()=>setTab("RECORD BOOK")}>DIG INTO THE RECORD BOOK <span>↗</span></button>
+          </section>
+        </div>
+        <section className="home-feature-panel home-matchup-panel">
+          <div className="home-panel-head"><div><span className="home-kicker">THE WEEKLY SHOWDOWN</span><h3>Week {selectedWeek} matchups</h3><p>Every matchup has a consequence. Here's what's on the board.</p></div><div className="home-week-select"><label htmlFor="home-week">SELECT WEEK</label><select id="home-week" value={selectedWeek} onChange={e=>setSelectedWeek(Number(e.target.value))}>{weeks.map(w=><option key={w} value={w}>WEEK {w}</option>)}</select></div></div>
+          {homeGames.length?<div className="home-matchup-grid">{homeGames.map(m=><article className="home-matchup-tile" key={m.id}><div className="home-matchup-meta"><span>WEEK {m.week}</span><b className={m.winner==="PENDING"?"home-status-pending":"home-status-final"}>{m.winner==="PENDING"?"UPCOMING / LIVE":"FINAL"}</b></div><div className="home-matchup-team"><span>{m.home?.name||"Home team"}</span><b>{m.winner==="PENDING"?"—":fmt(m.homeScore)}</b></div><div className="home-matchup-team"><span>{m.away?.name||"Away team"}</span><b>{m.winner==="PENDING"?"—":fmt(m.awayScore)}</b></div><div className="home-matchup-bottom"><span>{m.home?.ownerName||"Manager"} vs {m.away?.ownerName||"Manager"}</span><span>{m.winner==="PENDING"?"THE STAGE IS SET":"FINAL SCORE"}</span></div></article>)}</div>:<div className="home-empty">No matchup records were returned for Week {selectedWeek}.</div>}
+          <div className="home-matchup-cta"><span>Want the full breakdown, projections and weekly recap?</span><button type="button" onClick={()=>setTab("WEEKLY HUDDLE")}>OPEN WEEKLY HUDDLE ↗</button></div>
+        </section>
+        <section className="home-bottom-banner"><div><span className="home-kicker">THE HISTORY IS STILL BEING WRITTEN</span><h2>Legends aren't given.<br/><em>They're earned on Sundays.</em></h2><p>Check the record book, revisit the draft room, and see who has their name on the trophy.</p></div><div className="home-bottom-links"><button type="button" onClick={()=>setTab("AWARDS")}>🏆 CHAMPIONS & AWARDS</button><button type="button" onClick={()=>setTab("DRAFT HISTORY")}>DRAFT & PLAYOFF ARCHIVE ↗</button></div></section>
+        <div className="home-data-note">OFFICIAL LEAGUE DATA · {season===2024?"2024 league records were not preserved and are intentionally excluded from verified statistics.":"Statistics shown are sourced from the selected ESPN season."}</div>
+      </div>;
+    })()}
     {data?.status==="ok"&&!loading&&tab==="WEEKLY HUDDLE"&&<section className="panel">
       <h2>The Weekly Huddle · Week {selectedWeek}</h2>
       <div className="pad controls"><label>Matchup week <select value={selectedWeek} onChange={e=>setSelectedWeek(Number(e.target.value))}>{Array.from(new Set(matchups.map(m=>m.week).filter(w=>w>0))).sort((a,b)=>a-b).map(w=><option key={w} value={w}>Week {w}</option>)}</select></label><span className="muted">ESPN projections appear when available. Predictions are estimates, not guarantees.</span></div>
