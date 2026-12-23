@@ -27,8 +27,18 @@ export async function POST() {
     // which otherwise produces a false "Commissioner permission is required."
     const { data: membership, error: memberError } = await admin
       .from("league_members").select("role").eq("league_id", league.id).eq("user_id", user.id).maybeSingle();
-    if (memberError || !membership || !["owner","commissioner"].includes(membership.role))
-      return NextResponse.json({ error: "Commissioner permission is required." }, { status: 403 });
+    if (memberError) {
+      console.error("[KFC import] Commissioner membership lookup failed:", memberError);
+      return NextResponse.json({ error: "The server could not verify your commissioner membership.", diagnostic: memberError.message }, { status: 500 });
+    }
+    if (!membership) {
+      console.error("[KFC import] No league_members row for authenticated user", { leagueId: league.id, userId: user.id });
+      return NextResponse.json({ error: "No commissioner membership was found for the signed-in account in the KFC North league record.", diagnostic: "membership_row_not_found" }, { status: 403 });
+    }
+    if (!["owner", "commissioner"].includes(membership.role)) {
+      console.error("[KFC import] Signed-in user has non-commissioner role", { role: membership.role });
+      return NextResponse.json({ error: "Your KFC North membership exists, but its role is not commissioner.", diagnostic: "role_not_commissioner" }, { status: 403 });
+    }
 
     const years = Array.from({ length: 8 }, (_, i) => 2019 + i);
     const report: Array<{year:number;status:string;teams:number;matchups:number;warning?:string}> = [];
