@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getLeagueSeason } from "@/lib/espn";
+import { canonicalManagerIds, getLeagueSeason } from "@/lib/espn";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,6 +33,9 @@ export async function GET(_request: Request, context: { params: Promise<{ league
     }
   }));
 
+  const canonicalIds = canonicalManagerIds(loaded.flatMap(entry =>
+    entry.year !== 2024 && entry.season?.status === "ok" ? [entry.season] : []
+  ));
   const awards: Award[] = [];
   const managerMap = new Map<string, any>();
   const currentYear = new Date().getFullYear();
@@ -47,7 +50,7 @@ export async function GET(_request: Request, context: { params: Promise<{ league
     if (!season || season.status !== "ok") continue;
     const year = season.season;
     const teams = season.teams || [];
-    const managerIdFor = (team: any) => (team.ownerIds?.[0] ? String(team.ownerIds[0]) : `team-${year}-${team.id}`);
+    const managerIdFor = (team: any) => (team.ownerIds?.[0] ? (canonicalIds.get(String(team.ownerIds[0])) || String(team.ownerIds[0])) : `team-${year}-${team.id}`);
     const managerNameAliases: Record<string, string> = {
       "espn04016235": "Hunter",
       "espn61175746": "Bryant",
