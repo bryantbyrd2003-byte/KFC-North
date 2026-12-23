@@ -102,3 +102,11 @@ button{cursor:pointer}
 .auth-foot{margin:22px 0 0;color:#aeb4bf;font-size:12px;text-align:center}
 .auth-foot a{color:#ff6875;font-weight:900}
 @media(max-width:600px){.auth-entry a,.auth-entry button{padding:8px 10px;font-size:10px}}
+
+.top-actions{display:flex;align-items:center;gap:18px}
+.account-card{width:min(100%,560px)}
+.account-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.account-signout{border:1px solid #555d69;border-radius:7px;background:#202631;color:#fff;padding:9px 12px;font-size:10px;font-weight:900}
+.auth-form textarea{width:100%;resize:vertical;min-height:100px;padding:13px 14px;border:1px solid #424b58;border-radius:7px;background:#0b0f15;color:white;font:inherit;outline:none}
+.auth-form textarea:focus{border-color:#ed3447;box-shadow:0 0 0 3px #ed344722}
+@media(max-width:700px){.top-actions{gap:10px;flex-direction:column;align-items:flex-end}.top-actions>.tag{display:none}.auth-entry{gap:6px}}
