@@ -643,3 +643,26 @@ td{border-top-color:#303a47}
 
 /* Reliable percentage-driven career ring */
 .profile-winrate-ring{background:conic-gradient(#e8bd68 var(--win-rate),#303b49 0)}
+
+
+/* Weekly editorial layer and readable power-ranking movement graphics */
+.huddle-story-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-top:20px}
+.huddle-story-grid article{position:relative;overflow:hidden;min-height:112px;padding:16px;border-color:#3d4856;background:linear-gradient(145deg,#202b37,#111820);box-shadow:inset 0 1px #ffffff0a,0 8px 18px #0002}
+.huddle-story-grid article:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,#e21b2d,#e8bd68)}
+.huddle-story-grid article>span{font-size:8px;letter-spacing:1.15px}
+.huddle-story-grid article>b{font-size:clamp(12px,1.3vw,15px);line-height:1.35}
+.huddle-story-grid article>small{font-size:9px;line-height:1.5}
+.huddle-upset-story{background:radial-gradient(ellipse at 100% 0,#4b202a 0,transparent 65%),linear-gradient(145deg,#242832,#111820)!important}
+.huddle-upset-story:before{background:linear-gradient(90deg,#e8bd68,#f7e2a8)!important}
+.power-trend-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.power-trend-list article{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:10px 13px;border:1px solid #344151;border-radius:7px;background:linear-gradient(100deg,#202a35,#121820)}
+.power-trend-list article>div{display:grid;gap:4px;min-width:0}
+.power-trend-list article b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}
+.power-trend-list article small{color:#8f9cad;font-size:8px}
+.power-trend-list svg{width:116px;height:30px;flex:0 0 116px;overflow:visible}
+.power-history-table .power-history-podium{background:#253326;color:#9ee0b4;font-weight:900}
+.power-history-table .power-history-lower{color:#a2adba;background:#1b222b}
+.power-history-table .power-history-first{background:#4a3824!important;color:#ffd77f}
+.power-history-table .power-history-last{background:#351d27!important;color:#ff8993}
+@media(max-width:850px){.huddle-story-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.power-trend-list{grid-template-columns:1fr}}
+@media(max-width:560px){.huddle-story-grid{grid-template-columns:1fr}.power-trend-list article{padding:9px}.power-trend-list svg{width:92px;flex-basis:92px}}
