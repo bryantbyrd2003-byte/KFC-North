@@ -666,3 +666,45 @@ td{border-top-color:#303a47}
 .power-history-table .power-history-last{background:#351d27!important;color:#ff8993}
 @media(max-width:850px){.huddle-story-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.power-trend-list{grid-template-columns:1fr}}
 @media(max-width:560px){.huddle-story-grid{grid-template-columns:1fr}.power-trend-list article{padding:9px}.power-trend-list svg{width:92px;flex-basis:92px}}
+
+
+/* KFC North full-site finishing pass */
+:root{color-scheme:dark}
+html{scroll-behavior:smooth}
+::selection{background:#8d1b2c;color:#fff}
+.shell{width:min(100%,1520px);margin-inline:auto}
+.nav a{white-space:nowrap;scroll-margin-top:12px}
+.panel{overflow:hidden}
+.panel h2{line-height:1.25}
+.home-lead,.profile-hero,.newsroom-lead{isolation:isolate}
+.home-stat-strip>div,.huddle-metrics article,.power-summary article,.card{transition:border-color .18s,transform .18s,box-shadow .18s}
+.card:hover{border-color:#647184;box-shadow:0 12px 26px #0004}
+.rivalry-page,.newsroom-page{padding-bottom:22px}
+.rivalry-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:18px}
+.rivalry-feature{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;min-width:0;padding:20px;border:1px solid #554b3b;border-radius:10px;background:radial-gradient(ellipse at 100% 0,#4a2d1b 0,transparent 54%),linear-gradient(145deg,#202a35,#111820);box-shadow:inset 0 1px #ffffff0a,0 12px 24px #0003}
+.rivalry-feature:after{content:"";position:absolute;right:-38px;bottom:-55px;width:145px;height:145px;border:1px solid #e8bd681c;border-radius:50%;box-shadow:0 0 0 18px #e8bd6808,0 0 0 38px #e8bd6805;pointer-events:none}
+.rivalry-feature>span,.newsroom-columns article>span,.newsroom-kicker{color:#e8bd68;font-size:8px;font-weight:1000;letter-spacing:1.5px}
+.rivalry-feature h3{margin:4px 0;font-size:clamp(17px,2vw,24px);line-height:1.2}
+.rivalry-feature h3 em{color:#e8bd68;font-style:normal}
+.rivalry-series{font-size:clamp(28px,4vw,40px);font-variant-numeric:tabular-nums;color:#f4d58f;letter-spacing:-1.5px}
+.rivalry-feature small,.rivalry-feature p{margin:0;color:#aeb9c8;font-size:10px;line-height:1.6}
+.rivalry-meter{height:7px;overflow:hidden;border-radius:9px;background:#303b49}
+.rivalry-meter i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#a91529,#e8bd68)}
+.rivalry-feature p{margin-top:auto;padding-top:8px;border-top:1px solid #ffffff12}
+.newsroom-masthead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px;padding:13px 16px;border-top:3px solid #e8bd68;border-bottom:1px solid #59616b;background:linear-gradient(90deg,#202832,#111820)}
+.newsroom-masthead>span{color:#f0d69c;font-family:Georgia,serif;font-size:clamp(15px,2.5vw,24px);font-weight:900;letter-spacing:-.6px}
+.newsroom-masthead>b{color:#aeb9c8;font-size:8px;letter-spacing:1.5px}
+.newsroom-masthead>small{color:#e8bd68;font-size:8px;font-weight:900;letter-spacing:1px;text-align:right}
+.newsroom-lead{position:relative;overflow:hidden;margin:18px;padding:clamp(22px,4vw,42px);border:1px solid #64404a;border-radius:10px;background:radial-gradient(ellipse at 90% 10%,#51202b 0,transparent 48%),linear-gradient(120deg,#202832,#111820 70%);box-shadow:0 18px 38px #0004}
+.newsroom-lead:after{content:"";position:absolute;right:-45px;bottom:-100px;width:260px;height:260px;border:1px solid #e8bd6825;border-radius:50%;box-shadow:0 0 0 22px #e8bd6808,0 0 0 48px #e8bd6805;pointer-events:none}
+.newsroom-lead h3{position:relative;z-index:1;max-width:850px;margin:14px 0;font-family:Georgia,serif;font-size:clamp(30px,5vw,58px);line-height:1.04;letter-spacing:-1.5px}
+.newsroom-lead p{position:relative;z-index:1;max-width:760px;color:#d0d6de;font-size:13px;line-height:1.75}
+.newsroom-lead>small{color:#9ca8b6;font-size:9px}
+.newsroom-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 18px}
+.newsroom-columns article{min-width:0;padding:18px;border:1px solid #354151;border-radius:8px;background:linear-gradient(145deg,#202a35,#121820)}
+.newsroom-columns article h3{margin:10px 0 7px;font-size:clamp(15px,2vw,21px)}
+.newsroom-columns article p{margin:0;color:#aeb9c8;font-size:11px;line-height:1.65}
+.newsroom-note{margin:16px 18px 0;padding:13px 15px;border-left:3px solid #e8bd68;background:#1b222b;color:#9ca8b6;font-size:9px;line-height:1.7}
+@media(max-width:850px){.rivalry-feature-grid{grid-template-columns:1fr 1fr}.newsroom-masthead{flex-wrap:wrap}.newsroom-masthead>small{margin-left:auto}}
+@media(max-width:600px){.rivalry-feature-grid,.newsroom-columns{grid-template-columns:1fr;padding:12px}.newsroom-masthead{margin:12px}.newsroom-lead{margin:12px;padding:22px}.newsroom-note{margin:12px}.nav{scroll-snap-type:x proximity}.nav a{scroll-snap-align:start}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
