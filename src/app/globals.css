@@ -145,3 +145,14 @@ button{cursor:pointer}
 @media(max-width:650px){.manager-directory-grid{grid-template-columns:1fr}}
 
 .auth-entry button{border:1px solid #555d69;border-radius:7px;padding:10px 14px;background:transparent;color:inherit;font-size:11px;font-weight:900;letter-spacing:.7px;cursor:pointer}
+
+.import-warning{margin:22px 0;padding:15px;border:1px solid #80612c;border-radius:8px;background:#2b2113;color:#f1d08b;font-size:12px;line-height:1.6}
+.import-warning b{color:#fff}
+.auth-submit:disabled{opacity:.6;cursor:wait}
+.import-error{padding:12px;border:1px solid #8d3340;border-radius:7px;background:#30171d;color:#ffb9c2}
+.import-report{margin-top:22px}
+.import-report h2{font-size:18px;margin-bottom:12px}
+.import-report>div{display:grid;grid-template-columns:60px 1fr 90px 100px;gap:10px;align-items:center;padding:12px;border:1px solid #343b46;border-radius:6px;margin:6px 0;background:#11161e;font-size:11px}
+.import-report>div span{color:#c3c9d3}
+.import-report small{grid-column:1/-1;color:#e8b86a;line-height:1.5}
+@media(max-width:560px){.import-report>div{grid-template-columns:50px 1fr 1fr}.import-report>div span:last-of-type{grid-column:2}}
