@@ -10,6 +10,27 @@ type Snapshot = { team:Team; wins:number; losses:number; ties:number; pf:number;
 const nav=["HOME","WEEKLY HUDDLE","POWER RANKINGS","TEAMS","RIVALRY CENTER","NEWSROOM","RECORD BOOK","DRAFT & PLAYOFFS","AWARDS"];
 const years=Array.from({length:8},(_,i)=>2019+i);
 const fmt=(n:number)=>n.toFixed(1);
+function buildDailyChallenge(teams:Team[], day:number, season:number){
+  if(!teams.length)return null;
+  const metrics=[
+    {label:"scored the most total points",value:(t:Team)=>t.pointsFor,high:true,format:(n:number)=>n.toFixed(1)+" points"},
+    {label:"has the most wins",value:(t:Team)=>t.wins,high:true,format:(n:number)=>n+" wins"},
+    {label:"has the best point differential",value:(t:Team)=>t.pointsFor-t.pointsAgainst,high:true,format:(n:number)=>(n>0?"+":"")+n.toFixed(1)+" points"},
+    {label:"has allowed the fewest points",value:(t:Team)=>t.pointsAgainst,high:false,format:(n:number)=>n.toFixed(1)+" points allowed"},
+    {label:"has the fewest losses",value:(t:Team)=>t.losses,high:false,format:(n:number)=>n+" losses"},
+    {label:"has the highest points-per-game average",value:(t:Team)=>t.pointsFor/Math.max(1,t.wins+t.losses+t.ties),high:true,format:(n:number)=>n.toFixed(1)+" points per game"}
+  ];
+  const metric=metrics[Math.abs(day+season)%metrics.length];
+  const sorted=teams.slice().sort((a,b)=>metric.high?metric.value(b)-metric.value(a):metric.value(a)-metric.value(b));
+  const leader=sorted[0];
+  const distractors=teams.filter(t=>t.id!==leader.id).sort((a,b)=>{
+    const av=(a.id*31+day*17+season)%997,bv=(b.id*31+day*17+season)%997;
+    return av-bv;
+  }).slice(0,3);
+  const options=[leader,...distractors].sort((a,b)=>((a.id*13+day*7+season)%101)-((b.id*13+day*7+season)%101));
+  return {question:"Which manager's team "+metric.label+" this season?",leader,options,detail:metric.format(metric.value(leader))};
+}
+
 function buildWeeklyRankings(teams:Team[], matchups:Matchup[], throughWeek:number):Snapshot[]{
   const stats=new Map<number,{wins:number;losses:number;ties:number;pf:number;pa:number;scores:number[];opponents:number[]}>();
   teams.forEach(t=>stats.set(t.id,{wins:0,losses:0,ties:0,pf:0,pa:0,scores:[],opponents:[]}));
@@ -77,6 +98,8 @@ export default function Home(){
   const [rivalryView,setRivalryView]=useState<"season"|"all-time">("season");
   const [selectedWeek,setSelectedWeek]=useState(1);
   const [challengeAnswer,setChallengeAnswer]=useState<number|null>(null);
+  const [challengeDay,setChallengeDay]=useState(()=>Math.floor(new Date().setHours(0,0,0,0)/86400000));
+  useEffect(()=>{const timer=window.setInterval(()=>setChallengeDay(Math.floor(new Date().setHours(0,0,0,0)/86400000)),30000);return()=>window.clearInterval(timer);},[]);
   const [gamePicks,setGamePicks]=useState<Record<string,"HOME"|"AWAY">>({});
   const [loadedPickScope,setLoadedPickScope]=useState("");
   const [selectedTeamId,setSelectedTeamId]=useState<number|null>(null);
@@ -133,6 +156,10 @@ export default function Home(){
   useEffect(()=>{if(tab!=="DRAFT HISTORY"&&tab!=="PLAYOFF HISTORY")return;let live=true;setDraftPlayoffLoading(true);setDraftPlayoffError("");setDraftPlayoffArchive(null);fetch("/api/leagues/"+encodeURIComponent(leagueId)+"/draft-playoffs").then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Draft and playoff archive unavailable");return d;}).then(d=>{if(live)setDraftPlayoffArchive(d)}).catch(e=>{if(live)setDraftPlayoffError(e instanceof Error?e.message:"Archive unavailable")}).finally(()=>{if(live)setDraftPlayoffLoading(false)});return()=>{live=false};},[tab,leagueId]);
   const teams=data?.teams||[], rankings=data?.rankings||[], matchups=data?.matchups||[];
   const weeks=useMemo(()=>Array.from(new Set(matchups.map(m=>m.week).filter(w=>Number.isInteger(w)&&w>0))).sort((a,b)=>a-b),[matchups]);
+  const defaultWeek=weeks.length?(weeks.find(w=>matchups.some(m=>m.week===w&&m.winner==="PENDING"))??weeks[weeks.length-1]):1;
+  useEffect(()=>{if(data?.status==="ok")setSelectedWeek(defaultWeek);},[data,defaultWeek]);
+  const dailyChallenge=useMemo(()=>buildDailyChallenge(teams,challengeDay,season),[teams,challengeDay,season]);
+  useEffect(()=>{setChallengeAnswer(null);},[challengeDay,season]);
   const currentWeek=weeks.length?Math.min(selectedWeek,weeks[weeks.length-1]):1;
   const weeklyRankings=useMemo(()=>buildWeeklyRankings(teams,matchups,currentWeek),[teams,matchups,currentWeek]);
   const previousRankings=useMemo(()=>currentWeek>1?buildWeeklyRankings(teams,matchups,currentWeek-1):[],[teams,matchups,currentWeek]);
@@ -235,9 +262,11 @@ export default function Home(){
           <p className="home-game-disclaimer">Picks are currently saved privately in this browser. They are not yet shared with other managers or included in a league-wide leaderboard.</p>
         </section>
         <section className="home-challenge">
-          <div className="home-challenge-copy"><span className="home-kicker">KFC NORTH IQ · QUICK CHALLENGE</span><h2>Know your league?</h2><p>A quick question pulled from the verified {season} season. Pick your answer and see if you know the numbers.</p><div className="home-challenge-question">Which manager's team has scored the most points this season?</div></div>
+          <div className="home-challenge-copy"><span className="home-kicker">KFC NORTH IQ · DAILY CHALLENGE</span><h2>Know your league?</h2><p>A new question every day, pulled from the verified {season} season. Come back tomorrow and take another shot.</p><div className="home-challenge-question">{dailyChallenge?.question||"Verified season stats will appear here when league data is available."}</div></div>
           <div className="home-challenge-play">
-            {(()=>{const leader=teams.slice().sort((a,b)=>b.pointsFor-a.pointsFor)[0];const options=[...teams.slice().sort((a,b)=>a.name.localeCompare(b.name)).slice(0,3)];if(leader&&!options.some(t=>t.id===leader.id))options[3]=leader;return <>{options.map(team=><button key={team.id} type="button" className={"home-answer"+(challengeAnswer===team.id?(team.id===leader?.id?" correct":" incorrect"):"")} onClick={()=>setChallengeAnswer(team.id)} disabled={challengeAnswer!==null}>{team.ownerName||team.name}</button>)}{challengeAnswer!==null&&<div className={"home-answer-feedback "+(challengeAnswer===leader?.id?"correct":"incorrect")}>{challengeAnswer===leader?.id?"That's right. You know ball.": "Not quite. "+(leader?.ownerName||leader?.name||"The leader")+" is on top with "+(leader?fmt(leader.pointsFor)+" points.":"the highest verified total.")}</div>}</>;})()}
+            {dailyChallenge?.options.map(team=><button key={team.id} type="button" className={"home-answer"+(challengeAnswer===team.id?(team.id===dailyChallenge.leader.id?" correct":" incorrect"):"")} onClick={()=>setChallengeAnswer(team.id)} disabled={challengeAnswer!==null}>{team.ownerName||team.name}</button>)}
+            {challengeAnswer!==null&&dailyChallenge&&<div className={"home-answer-feedback "+(challengeAnswer===dailyChallenge.leader.id?"correct":"incorrect")}>{challengeAnswer===dailyChallenge.leader.id?"That's right. You know ball.": "Not quite. "+(dailyChallenge.leader.ownerName||dailyChallenge.leader.name)+" leads with "+dailyChallenge.detail+"."}</div>}
+            {!dailyChallenge&&<p className="home-answer-feedback">No verified team stats are available for this season yet.</p>}
           </div>
         </section>
         <section className="home-pulse">
