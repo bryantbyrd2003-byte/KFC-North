@@ -1051,3 +1051,44 @@ body{
 .nfl-date-controls input{min-height:36px;padding:7px 10px;border:1px solid #53677e;border-radius:5px;background:#101827;color:#f4f6f8;color-scheme:dark;font-size:11px}
 .nfl-date-controls button{min-height:36px}
 @media(max-width:520px){.nfl-date-controls{display:grid;grid-template-columns:1fr 1fr}.nfl-date-controls label{grid-column:1/-1}.nfl-date-controls button{width:100%;padding:8px}}
+
+/* Draft room and postseason bracket presentation */
+.draft-board-wrap{margin:18px 0 8px;overflow:hidden;border:1px solid #3c536d;border-radius:12px;background:linear-gradient(150deg,#172638,#101a28);box-shadow:0 16px 38px #0003}
+.draft-board-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 24px;border-bottom:1px solid #34465c;background:radial-gradient(ellipse at 90% 10%,#2c4c68 0,transparent 48%),linear-gradient(105deg,#1c3046,#142235)}
+.draft-board-heading .eyebrow{color:#ff986e;font-size:9px;font-weight:1000;letter-spacing:1.5px}
+.draft-board-heading h3{margin:6px 0 4px;font-size:clamp(20px,3vw,28px);font-style:italic;letter-spacing:-.6px}
+.draft-board-heading p{margin:0;color:#aebdca;font-size:11px}
+.draft-board-stamp{flex:none;transform:rotate(-5deg);padding:8px 13px;border:2px solid #ff986e;border-radius:5px;color:#ffb17f;text-align:center;font-size:8px;font-weight:1000;letter-spacing:2px;line-height:1.35}
+.draft-board-stamp b{font-size:15px;letter-spacing:1px}
+.draft-table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.draft-board-table{width:100%;min-width:850px;border-collapse:separate;border-spacing:0}
+.draft-board-table thead th{height:42px;padding:10px 13px;background:#22364b;color:#aebdca;border-bottom:1px solid #40556c;font-size:8px;letter-spacing:1px;text-align:left;white-space:nowrap}
+.draft-board-table tbody td{height:54px;padding:9px 13px;border-bottom:1px solid #2b3b4e;color:#dce5ed;font-size:11px;white-space:nowrap}
+.draft-board-table tbody tr:nth-child(even){background:#ffffff04}
+.draft-board-table tbody tr:hover{background:#ff6b3510}
+.draft-board-table tbody tr:last-child td{border-bottom:0}
+.draft-board-table tbody td:nth-child(6){min-width:175px}
+.draft-board-table tbody td:nth-child(6) strong{color:#f4f6f8;font-size:12px}
+.draft-pick-number{display:inline-grid;place-items:center;min-width:38px;height:29px;padding:0 7px;border:1px solid #a95334;border-radius:6px;background:linear-gradient(145deg,#ff8854,#d9572b);color:#101827;font-size:11px;font-weight:1000;font-variant-numeric:tabular-nums}
+.draft-round-chip{display:inline-block;padding:4px 8px;border:1px solid #435b73;border-radius:4px;background:#22364b;color:#c4d5e4;font-size:9px;font-weight:900}
+.draft-detail-tag{display:inline-block;padding:4px 7px;border:1px solid #4c657c;border-radius:4px;background:#22364b;color:#f4c58b;font-size:8px;font-weight:950;letter-spacing:.5px}
+.playoff-bracket-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:16px 0}
+.playoff-game-card{min-width:0;overflow:hidden;border:1px solid #3b536d;border-radius:10px;background:linear-gradient(145deg,#203249,#142235);box-shadow:0 12px 28px #0002}
+.playoff-game-card.is-final{border-top:3px solid #ff6b35}
+.playoff-game-card.is-pending{border-top:3px solid #647d96}
+.playoff-game-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;border-bottom:1px solid #34465c;background:#1a2a3d}
+.playoff-game-meta span{overflow:hidden;color:#aebdca;font-size:8px;font-weight:950;letter-spacing:1px;text-overflow:ellipsis;text-transform:uppercase;white-space:nowrap}
+.playoff-game-meta b{flex:none;color:#f4c58b;font-size:9px;letter-spacing:.7px}
+.playoff-game-meta i{flex:none;color:#ff986e;font-size:8px;font-style:normal;font-weight:1000;letter-spacing:.7px}
+.playoff-side{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;padding:14px 14px;border-bottom:1px solid #34465c}
+.playoff-side.playoff-winner{background:linear-gradient(90deg,#ff6b351c,transparent)}
+.playoff-seed{display:grid;place-items:center;width:34px;height:30px;border:1px solid #4b6279;border-radius:5px;background:#1b2c40;color:#aebdca;font-size:9px;font-weight:950}
+.playoff-side strong{overflow:hidden;color:#eaf0f5;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.playoff-side>b{color:#f4c58b;font-size:20px;font-variant-numeric:tabular-nums}
+.playoff-winner .playoff-seed{border-color:#a95334;background:#ff6b3522;color:#ffb17f}
+.playoff-winner strong{color:#fff}
+.playoff-game-result{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;background:#101c2a}
+.playoff-game-result span{color:#8398aa;font-size:8px;font-weight:1000;letter-spacing:1px}
+.playoff-game-result strong{overflow:hidden;color:#ffb17f;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:760px){.playoff-bracket-list{grid-template-columns:1fr}.draft-board-heading{padding:17px}.draft-board-table{min-width:790px}}
+@media(max-width:420px){.playoff-side{grid-template-columns:34px minmax(0,1fr) auto;padding:12px 10px}.playoff-game-result{align-items:flex-start;flex-direction:column;gap:5px}}
