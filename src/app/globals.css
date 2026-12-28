@@ -1207,3 +1207,36 @@ td{border-top-color:#30445a}
 .champions-wall-empty{padding:22px;color:#aebdca;font-size:11px}
 @media(max-width:900px){.champions-wall-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.champions-wall-head{padding:17px}.champions-wall-mark{width:50px;height:50px;font-size:23px}.champions-wall-grid{grid-template-columns:1fr;padding:11px}.champion-season-card{padding:15px}.champions-wall-count{align-items:flex-start;flex-wrap:wrap}.champions-wall-count>i{display:none}.champions-wall-count>small{flex-basis:100%}}
+
+/* Verified championship journey timeline */
+.championship-journeys{overflow:hidden;margin:18px 0 22px;border:1px solid #405b75;border-radius:13px;background:linear-gradient(145deg,#182c42,#101b29);box-shadow:0 16px 38px #0003}
+.championship-journeys-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 24px;border-bottom:1px solid #344b63;background:radial-gradient(ellipse at 90% 0,#315474 0,transparent 48%)}
+.championship-journeys-head h2{margin:6px 0;font-size:clamp(22px,3vw,30px);font-style:italic;letter-spacing:-.7px}
+.championship-journeys-head p{max-width:650px;margin:0;color:#aebdca;font-size:11px;line-height:1.6}
+.journey-emblem{display:grid;place-items:center;flex:none;width:62px;height:62px;border:1px solid #a66c43;border-radius:50%;background:#1b3046;color:#ffb17f;font-size:31px;box-shadow:0 0 0 8px #ff986e0b}
+.championship-journey-list{display:grid;gap:0}
+.championship-journey{display:grid;grid-template-columns:minmax(150px,.72fr) minmax(0,2fr);gap:14px;padding:15px 18px;border-bottom:1px solid #344b63}
+.championship-journey:last-child{border-bottom:0}
+.journey-season{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;padding:12px;border:1px solid #465e75;border-radius:8px;background:linear-gradient(145deg,#243d56,#17283b)}
+.journey-season>span{color:#f4c58b;font-size:21px;font-weight:1000;font-variant-numeric:tabular-nums}
+.journey-season>b{color:#f4f6f8;font-size:12px}
+.journey-season>small{color:#aebdca;font-size:9px}
+.journey-season>em{margin-top:4px;padding:4px 6px;border:1px solid #a66c43;border-radius:4px;color:#ffb17f;font-size:7px;font-style:normal;font-weight:1000;letter-spacing:.8px}
+.journey-games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-content:center}
+.journey-game{min-width:0;padding:10px 12px;border:1px solid #40576e;border-left:3px solid #7f94a8;border-radius:7px;background:#1a2d42}
+.journey-game.journey-win{border-left-color:#e6ad5d;background:linear-gradient(110deg,#42352355,#1a2d42 70%)}
+.journey-game.journey-loss{border-left-color:#a75b62}
+.journey-game.journey-pending{border-left-color:#7891aa}
+.journey-game-round{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.journey-game-round span{overflow:hidden;color:#ffb17f;font-size:8px;font-weight:1000;letter-spacing:.8px;text-overflow:ellipsis;white-space:nowrap}
+.journey-game-round b{flex:none;color:#8fa3b7;font-size:7px;letter-spacing:.7px}
+.journey-game-versus{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.journey-game-versus>div{display:grid;gap:3px;min-width:0}
+.journey-game-versus small{color:#d7ae70;font-size:7px;font-weight:1000;letter-spacing:.7px}
+.journey-game-versus strong{overflow:hidden;color:#f3f6f8;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.journey-game-versus>b{flex:none;color:#fff;font-size:18px;font-variant-numeric:tabular-nums}
+.journey-game-versus>b i{color:#7f94a8;font-size:11px;font-style:normal}
+.journey-opponent{overflow:hidden;margin-top:7px;color:#9fb0bf;font-size:8px;text-overflow:ellipsis;white-space:nowrap}
+.journey-no-games{display:grid;min-height:76px;place-items:center;padding:12px;border:1px dashed #465e75;border-radius:7px;color:#91a4b7;font-size:9px;text-align:center}
+@media(max-width:760px){.championship-journey{grid-template-columns:1fr}.journey-games{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.championship-journeys-head{padding:17px}.journey-emblem{width:48px;height:48px;font-size:24px}.championship-journey{padding:12px}.journey-games{grid-template-columns:1fr}}
