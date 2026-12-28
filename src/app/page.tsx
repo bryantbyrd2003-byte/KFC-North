@@ -6,8 +6,9 @@ import { createClient } from "@/lib/supabase/client";
 type Team = { id:number; name:string; abbrev?:string; logo?:string; ownerName?:string; ownerIds:string[]; wins:number; losses:number; ties:number; pointsFor:number; pointsAgainst:number; playoffSeed?:number; finalRank?:number };
 type Matchup = { id:number; week:number; homeTeamId:number; awayTeamId:number; homeScore:number; awayScore:number; winner:"HOME"|"AWAY"|"TIE"|"PENDING"; homeProjectedPoints?:number; awayProjectedPoints?:number; homeTopProjectedPlayer?:{name:string;points:number}|null; awayTopProjectedPlayer?:{name:string;points:number}|null };
 type League = { name?:string; season:number; status:string; warnings:string[]; teams:Team[]; matchups:Matchup[]; rankings:any[]; fetchedAt?:string };
+type NFLGame = {id:string;name:string;date:string|null;venue:string|null;broadcast:string|null;status:string;statusState:string;period:number|null;clock:string|null;completed:boolean;home:{id:string;name:string;abbreviation:string;logo:string|null;score:number|null;record:string|null;winner:boolean}|null;away:{id:string;name:string;abbreviation:string;logo:string|null;score:number|null;record:string|null;winner:boolean}|null};
 type Snapshot = { team:Team; wins:number; losses:number; ties:number; pf:number; pa:number; score:number; rank:number; movement:number|null; explanation:string };
-const nav=["HOME","WEEKLY HUDDLE","POWER RANKINGS","TEAMS","RIVALRY CENTER","NEWSROOM","RECORD BOOK","DRAFT & PLAYOFFS","AWARDS"];
+const nav=["HOME","NFL SCOREBOARD","WEEKLY HUDDLE","POWER RANKINGS","TEAMS","RIVALRY CENTER","NEWSROOM","RECORD BOOK","DRAFT & PLAYOFFS","AWARDS"];
 const years=Array.from({length:8},(_,i)=>2019+i);
 const fmt=(n:number)=>n.toFixed(1);
 function buildDailyChallenge(teams:Team[], day:number, season:number){
@@ -86,6 +87,10 @@ export default function Home(){
   const [leagueId,setLeagueId]=useState("91558362");
   const [season,setSeason]=useState(2026);
   const [data,setData]=useState<League|null>(null);
+  const [nflGames,setNflGames]=useState<NFLGame[]>([]);
+  const [nflLoading,setNflLoading]=useState(false);
+  const [nflError,setNflError]=useState("");
+  const [nflFetchedAt,setNflFetchedAt]=useState("");
   const [loading,setLoading]=useState(false);
   const [error,setError]=useState("");
   const [tab,setTab]=useState("HOME");
@@ -124,6 +129,7 @@ export default function Home(){
   const [signedInEmail,setSignedInEmail]=useState<string|null>(null);
   const [managerProfileUrls,setManagerProfileUrls]=useState<Record<string,string>>({});
   const [authReady,setAuthReady]=useState(false);
+  useEffect(()=>{if(tab!=="NFL SCOREBOARD")return;let live=true;setNflLoading(true);setNflError("");fetch("/api/nfl/scoreboard").then(async response=>{const payload=await response.json();if(!response.ok)throw new Error(payload.error||"NFL scoreboard unavailable");return payload;}).then(payload=>{if(live){setNflGames(payload.events||[]);setNflFetchedAt(payload.fetchedAt||"");}}).catch(error=>{if(live)setNflError(error instanceof Error?error.message:"NFL scoreboard unavailable");}).finally(()=>{if(live)setNflLoading(false);});return()=>{live=false;};},[tab]);
 
   useEffect(()=>{let live=true;async function loadManagerProfiles(){try{const supabase=createClient();const {data,error}=await supabase.from("public_manager_profiles").select("username,manager_id,league_id").eq("league_id",Number(leagueId));if(!live)return;if(error)throw error;const links:Record<string,string>={};for(const profile of data||[])if(profile.manager_id&&profile.username)links[String(profile.manager_id)]=String(profile.username);setManagerProfileUrls(links);}catch{if(live)setManagerProfileUrls({});}}loadManagerProfiles();return()=>{live=false};},[leagueId]);
   const managerProfileHref=(managerId:string|number|null|undefined)=>{const username=managerId==null?undefined:managerProfileUrls[String(managerId)];return username?"/managers/"+encodeURIComponent(username):null;};
@@ -219,7 +225,7 @@ export default function Home(){
   const careerRecords=career?.managers?.length?(()=>{const managers=career.managers as any[];return {wins:[...managers].sort((a,b)=>b.wins-a.wins)[0],points:[...managers].sort((a,b)=>b.pointsFor-a.pointsFor)[0],tenure:[...managers].sort((a,b)=>b.seasons-a.seasons)[0],winPct:[...managers].filter(m=>m.seasons>=3).sort((a,b)=>b.winPct-a.winPct)[0]};})():null;
   const displayName=data?.name||(leagueId==="91558362"?"KFC North":"Fantasy League");
   const nameParts=displayName.split(" ");const nameLead=nameParts.slice(0,-1).join(" ")||displayName;const nameAccent=nameParts.length>1?nameParts[nameParts.length-1]:"";
-  const pages:Record<string,string>={"HOME":"League dashboard","WEEKLY HUDDLE":"Weekly Huddle","POWER RANKINGS":"Power rankings","TEAMS":"League teams","RIVALRY CENTER":"Rivalry Center","NEWSROOM":"KFC North Newsroom","RECORD BOOK":"All-time record book","DRAFT HISTORY":"Draft & Playoff Archive","PLAYOFF HISTORY":"Draft & Playoff Archive","AWARDS":"Awards, Championships & Hall of Fame"};
+  const pages:Record<string,string>={"HOME":"League dashboard","NFL SCOREBOARD":"NFL scoreboard","WEEKLY HUDDLE":"Weekly Huddle","POWER RANKINGS":"Power rankings","TEAMS":"League teams","RIVALRY CENTER":"Rivalry Center","NEWSROOM":"KFC North Newsroom","RECORD BOOK":"All-time record book","DRAFT HISTORY":"Draft & Playoff Archive","PLAYOFF HISTORY":"Draft & Playoff Archive","AWARDS":"Awards, Championships & Hall of Fame"};
   return <main className="shell">
     <header className="top"><div><div className="brand">{nameLead} <span>{nameAccent}</span></div><div className="tag">FANTASY FOOTBALL LEAGUE</div></div><div className="top-actions"><div className="tag">LEAGUE ID {leagueId}</div><div className="auth-entry"><Link href="/managers">MANAGERS</Link>{signedInEmail?<><Link href="/account">MY ACCOUNT</Link><button type="button" onClick={handleSignOut}>SIGN OUT</button></>:<><Link href="/login">SIGN IN</Link><Link href="/signup">JOIN</Link></>}</div></div></header>
     <nav className="nav">{nav.map(n=><a href="#" key={n} className={(n==="DRAFT & PLAYOFFS"?(tab==="DRAFT HISTORY"||tab==="PLAYOFF HISTORY"):tab===n)?"active":""} onClick={e=>{e.preventDefault();setTab(n==="DRAFT & PLAYOFFS"?"DRAFT HISTORY":n);setSelectedTeamId(null)}}>{n}</a>)}</nav>
@@ -229,6 +235,22 @@ export default function Home(){
       <label>Season <select value={season} onChange={e=>setSeason(Number(e.target.value))}>{years.map(y=><option key={y}>{y}</option>)}</select></label>
     </div></div>}
     {loading&&<div className="panel"><div className="pad">Connecting to ESPN and loading {season} league data…</div></div>}
+    {tab==="NFL SCOREBOARD"&&<section className="nfl-scoreboard">
+      <div className="nfl-board-heading"><div><span className="home-kicker">AROUND THE LEAGUE · NFL</span><h2>Sunday belongs to football.</h2><p>Live game status, final scores and upcoming kickoffs from across the NFL.</p></div><button type="button" className="secondary" onClick={()=>{setNflLoading(true);setNflError("");fetch("/api/nfl/scoreboard").then(async r=>{const p=await r.json();if(!r.ok)throw new Error(p.error||"Scoreboard unavailable");return p;}).then(p=>{setNflGames(p.events||[]);setNflFetchedAt(p.fetchedAt||"");}).catch(e=>setNflError(e instanceof Error?e.message:"Scoreboard unavailable")).finally(()=>setNflLoading(false));}}>REFRESH SCORES ↻</button></div>
+      <div className="nfl-board-meta"><span><i className="nfl-live-dot"/> ESPN NFL SCOREBOARD</span><small>{nflFetchedAt?"UPDATED "+new Date(nflFetchedAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"WAITING FOR LIVE DATA"}</small></div>
+      {nflLoading&&<div className="nfl-board-empty">Loading the latest NFL schedule and scores…</div>}
+      {nflError&&!nflLoading&&<div className="error"><b>Could not load NFL scores.</b><p>{nflError}</p><small>Refresh to try the ESPN scoreboard again.</small></div>}
+      {!nflLoading&&!nflError&&nflGames.length===0&&<div className="nfl-board-empty">No games are listed in the current ESPN scoreboard window. Check back around the next kickoff.</div>}
+      {!nflLoading&&!nflError&&nflGames.length>0&&<div className="nfl-score-grid">{nflGames.map(game=><article className={"nfl-game-card "+(game.statusState==="in"?"nfl-game-live":"")} key={game.id}>
+        <div className="nfl-game-top"><span>{game.statusState==="in"?<><i className="nfl-live-dot"/> LIVE</>:game.completed?"FINAL":"UPCOMING"}</span><b>{game.status}</b></div>
+        {[game.away,game.home].map((team,index)=>team&&<div className={"nfl-team-row "+(team.winner?"nfl-team-winner":"")} key={team.id||index}>
+          <div className="nfl-team-identity">{team.logo?<img src={team.logo} alt="" loading="lazy"/>:<span className="nfl-team-monogram">{team.abbreviation}</span>}<div><b>{team.name}</b><small>{team.abbreviation}{team.record?" · "+team.record:""}</small></div></div>
+          <strong>{team.score===null?"—":team.score}</strong>
+        </div>)}
+        <div className="nfl-game-bottom"><span>{game.date?new Date(game.date).toLocaleString([],{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"Kickoff TBD"}</span><small>{game.venue||game.broadcast||"NFL"}</small></div>
+      </article>)}</div>}
+      <p className="nfl-board-footnote">Scores and game status are supplied by ESPN. Live updates are refreshed when you reload or revisit this section.</p>
+    </section>}
     {error&&!loading&&<div className="error"><b>ESPN data could not be verified.</b><p>{error}</p><small>No sample statistics are substituted. Some historical or private leagues may require server-side ESPN authentication.</small></div>}
     {data?.status==="ok"&&!loading&&tab==="HOME"&&(()=>{
       const rankedTeams=teams.slice().sort((a,b)=>b.wins-a.wins||b.pointsFor-a.pointsFor);
