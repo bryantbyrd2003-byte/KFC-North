@@ -195,7 +195,7 @@ export default function Home(){
     const homeProbability=hasProjection?Math.max(5,Math.min(95,Math.round(50+modelGap*1.1))):null;
     const reason=hasProjection?("60% projection edge "+projectionGap.toFixed(1)+" pts; 20% recent-form edge "+recentGap.toFixed(1)+" pts; 15% season-average edge "+seasonGap.toFixed(1)+" pts; 5% head-to-head adjustment "+h2hGap.toFixed(1)+"."):"ESPN has not supplied projections for both teams, so no winner prediction is published.";
     return {...m,home,away,hasProjection,homeProbability,predictedWinner:homeProbability===null?null:homeProbability>=50?"HOME":"AWAY",reason};
-  });,[matchups,teams,teamById,completedBeforeWeek,headToHeadByPair,selectedWeek]);
+  }),[matchups,teams,teamById,completedBeforeWeek,headToHeadByPair,selectedWeek]);
   const completedWeekly=useMemo(()=>weeklyMatchups.filter(m=>m.winner!=="PENDING"),[weeklyMatchups]);
   const closestWeekly=useMemo(()=>completedWeekly.slice().sort((a,b)=>Math.abs(a.homeScore-a.awayScore)-Math.abs(b.homeScore-b.awayScore))[0],[completedWeekly]);
   const weeklyScores=useMemo(()=>completedWeekly.flatMap(m=>[{team:m.home,score:m.homeScore,opponent:m.away},{team:m.away,score:m.awayScore,opponent:m.home}]).filter(x=>x.team),[completedWeekly]);
