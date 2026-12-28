@@ -866,3 +866,30 @@ html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){
   .home-pulse-card,.home-game-matchup,.home-lead,.home-challenge{transition:none}
 }
+
+
+/* Weekly pick card — completion meter, selected-side marker, and reset controls */
+.home-pick-progress{
+  display:grid;
+  gap:9px;
+  margin:0 0 15px;
+  padding:13px 15px;
+  border:1px solid #343d49;
+  border-radius:8px;
+  background:#111720;
+}
+.home-pick-progress-copy{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.home-pick-progress-copy span{font-size:9px;font-weight:950;letter-spacing:1.2px;color:#aeb8c5}
+.home-pick-progress-copy b{font-size:10px;letter-spacing:.7px;color:#f0ce86}
+.home-pick-progress-track{height:6px;overflow:hidden;border-radius:99px;background:#303845}
+.home-pick-progress-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#a82d3c,#e8bd68);transition:width .25s ease}
+.home-pick-progress>small{font-size:9px;color:#929eac}
+.home-game-picked-label{font-size:8px!important;font-style:normal;font-weight:950;letter-spacing:1px;color:#f0ce86!important}
+.home-game-footer-actions{display:flex;align-items:center;justify-content:flex-end;gap:15px;flex-wrap:wrap}
+.home-game-footer-actions button:disabled{opacity:.35;cursor:not-allowed}
+.home-game-choice button[aria-pressed="true"]{border-color:#e4bd70}
+@media(max-width:760px){
+  .home-pick-progress-copy{align-items:flex-start;flex-direction:column;gap:5px}
+  .home-game-footer-actions{justify-content:flex-start}
+}
+@media(prefers-reduced-motion:reduce){.home-pick-progress-track i{transition:none}}
