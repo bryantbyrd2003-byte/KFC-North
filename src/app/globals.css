@@ -1100,3 +1100,79 @@ body{
 .draft-board-table tbody tr:first-child .draft-pick-number{min-width:42px;height:33px;box-shadow:0 0 0 3px #ff6b3520,0 5px 14px #0003}
 .draft-board-table tbody tr:first-child td:nth-child(6) strong{color:#fff;font-size:13px}
 @media(max-width:760px){.draft-board-wrap{scroll-margin-top:82px}.draft-table-scroll{scroll-margin-top:82px}}
+
+/* Flagship UX pass: clearer hierarchy, faster navigation, consistent broadcast styling */
+:root{--kfc-ink:#0c1522;--kfc-panel:#142235;--kfc-panel2:#1c3046;--kfc-line:#344b63;--kfc-red:#ff6b35;--kfc-red2:#ff986e;--kfc-gold:#f4c58b;--kfc-muted:#aebdca}
+body{background:radial-gradient(ellipse at 50% -25%,#2b4864 0,transparent 44%),linear-gradient(180deg,#0d1725,#0b1420 70%,#101a28);color:#edf2f7}
+.shell{padding-bottom:44px}
+.top{padding:12px 0 16px;border-bottom:1px solid #2e4358}
+.brand{letter-spacing:-1.2px}
+.brand span{color:#ff8755}
+.nav{top:0;z-index:50;gap:7px;padding-top:10px;padding-bottom:10px;margin-bottom:20px;border:1px solid #2f4359;border-radius:0 0 10px 10px;background:#0d1725ed;box-shadow:0 10px 26px #0003}
+.nav a{padding:11px 13px;border-radius:6px;color:#b9c8d5;font-size:9px;letter-spacing:.75px}
+.nav a.active{border-color:#ff8755;background:linear-gradient(125deg,#ff8957,#e85b2b);box-shadow:0 5px 16px #ff6b3526;color:#111b27}
+.nav a:focus-visible{outline:2px solid #ffb17f;outline-offset:3px}
+.hero{border-color:#3b5873;background:radial-gradient(ellipse at 90% 0,#294a67 0,transparent 50%),linear-gradient(110deg,#142438,#1b334b 62%,#101b2a);box-shadow:0 16px 44px #0003}
+.hero .eyebrow{color:#ff986e}
+.panel{border-color:#344b63;background:linear-gradient(145deg,#182a3e,#101a28);box-shadow:0 12px 30px #0002}
+.panel h2{border-left-color:#ff6b35;background:linear-gradient(90deg,#223a52,#17283b);color:#f5f7fa}
+.controls{padding:18px}
+.controls label{color:#b9c8d5}
+.controls input,.controls select{border-color:#405a73;background:#101d2c;color:#f4f6f8}
+.cards{gap:12px}
+.card{border-color:#354e67;background:linear-gradient(145deg,#1b3046,#111d2b);box-shadow:inset 0 1px #ffffff0a}
+.card b{color:#f4c58b}
+button{transition:transform .16s,border-color .16s,background .16s,box-shadow .16s}
+button:hover:not(:disabled){transform:translateY(-1px)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ff986e;outline-offset:3px}
+table:not(.power-history-table){color:#eaf0f5}
+table:not(.power-history-table) thead th{background:#20354a;color:#ffb17f;border-bottom:1px solid #3b536d}
+table:not(.power-history-table) tbody tr:nth-child(even){background:#ffffff05}
+td{border-top-color:#30445a}
+.error{border-color:#8b4650;background:#351b25;color:#ffd6d9}
+.home-hub{gap:18px}
+.home-lead{min-height:360px;border-color:#3b5873;background:radial-gradient(ellipse at 80% 50%,#294c6a 0,transparent 44%),linear-gradient(110deg,#101b2a,#1c344c 60%,#101827);box-shadow:0 20px 48px #0003}
+.home-lead:after{background:linear-gradient(90deg,#0c1522 0%,#0c1522e8 42%,transparent 100%)}
+.home-lead h2 em{color:#ff986e}
+.home-actions button{background:linear-gradient(120deg,#ff8957,#e85b2b);border-color:#ff986e;color:#111b27}
+.home-actions .home-secondary{background:#243b53;border-color:#506982;color:#f4f6f8}
+.home-quick-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.home-quick-nav>button{display:flex;align-items:center;gap:11px;min-width:0;padding:13px 14px;border:1px solid #344d66;border-radius:9px;background:linear-gradient(145deg,#1b3046,#122033);color:#eef3f7;text-align:left;box-shadow:inset 0 1px #ffffff0a,0 8px 20px #0002}
+.home-quick-nav>button:hover{border-color:#ff986e;background:linear-gradient(145deg,#29445f,#17283b);box-shadow:0 10px 24px #0003}
+.home-quick-icon{display:grid;place-items:center;flex:none;width:37px;height:37px;border:1px solid #405d78;border-radius:8px;background:#263e56;font-size:17px}
+.home-quick-nav>button>span:nth-child(2){display:grid;gap:4px;min-width:0}
+.home-quick-nav b{overflow:hidden;color:#f3f6f9;font-size:9px;letter-spacing:.65px;text-overflow:ellipsis;white-space:nowrap}
+.home-quick-nav small{color:#9eb0c0;font-size:9px}
+.home-quick-nav i{margin-left:auto;color:#ff986e;font-size:16px;font-style:normal}
+.home-nfl-strip{border-color:#344d66;background:linear-gradient(145deg,#1b3046,#111d2b);box-shadow:0 10px 25px #0002}
+.home-stat-strip>div{border-color:#3b536d;background:linear-gradient(145deg,#203850,#142438)}
+.home-stat-strip b{color:#f4c58b}
+.home-game-center,.home-feature-panel,.home-pulse{border-color:#344b63;background:linear-gradient(145deg,#192c41,#101b29)}
+.home-game-spotlight{border-color:#46627d;background:radial-gradient(ellipse at 90% 0,#2a4965 0,transparent 55%),linear-gradient(110deg,#1d344a,#122033)}
+.home-game-matchup{border-color:#3a536d;background:linear-gradient(145deg,#20364e,#142438)}
+.home-game-choice button{border-color:#405b75;background:#1a2e43;color:#f2f5f8}
+.home-game-choice button.selected{border-color:#ff986e;background:#3d3440}
+.home-game-footer-actions button:last-child{background:linear-gradient(120deg,#ff8957,#e85b2b);border-color:#ff986e;color:#101b27}
+.home-challenge{border-color:#3b5873;background:radial-gradient(ellipse at 10% 100%,#294b67 0,transparent 55%),linear-gradient(110deg,#182c42,#101b2a)}
+.home-answer{border-color:#48617a;background:#243a51;color:#f3f6f9}
+.home-answer:hover:not(:disabled){border-color:#ff986e;background:#304c67}
+.home-answer.correct{background:#173b30;border-color:#56b98a}
+.home-answer.incorrect{background:#421d27;border-color:#d66b76}
+.home-bottom-banner{border-color:#3b5873;background:radial-gradient(ellipse at 100% 0,#294b67 0,transparent 55%),linear-gradient(110deg,#182c42,#101b2a)}
+.draft-board-wrap{overflow:visible;border-color:#3b5873}
+.draft-table-scroll{display:block;max-width:100%;height:auto;max-height:none;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;padding:0 0 8px;scrollbar-gutter:stable}
+.draft-board-table{margin:0;transform:none;position:relative}
+.draft-board-table thead{position:static}
+.draft-board-table thead th{position:static;z-index:auto}
+.draft-board-table tbody tr:first-child td{background:#263b50}
+.draft-board-table tbody tr:first-child .draft-pick-number{min-width:44px;height:34px;outline:2px solid #ff986e;outline-offset:2px}
+.playoff-game-card{border-color:#3b536d;background:linear-gradient(145deg,#20364e,#142438)}
+.playoff-game-card.is-final{border-top-color:#ff6b35}
+.playoff-game-meta{background:#1a2e43}
+.playoff-side.playoff-winner{background:linear-gradient(90deg,#ff6b3520,transparent)}
+.playoff-game-result{background:#101d2c}
+.nfl-board-heading{border-color:#3b5873}
+.nfl-game-card{border-color:#3a536d}
+@media(max-width:900px){.home-quick-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.home-quick-nav{grid-template-columns:1fr 1fr;gap:7px}.home-quick-nav>button{padding:10px}.home-quick-icon{width:32px;height:32px}.home-quick-nav small{font-size:8px}.nav{margin-inline:-14px;padding-left:14px;padding-right:14px}.home-hub{gap:14px}}
+@media(max-width:420px){.home-quick-nav{grid-template-columns:1fr}.home-quick-nav>button{padding:11px 13px}.home-quick-nav small{font-size:9px}}
