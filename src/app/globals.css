@@ -1176,3 +1176,5 @@ td{border-top-color:#30445a}
 @media(max-width:900px){.home-quick-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.home-quick-nav{grid-template-columns:1fr 1fr;gap:7px}.home-quick-nav>button{padding:10px}.home-quick-icon{width:32px;height:32px}.home-quick-nav small{font-size:8px}.nav{margin-inline:-14px;padding-left:14px;padding-right:14px}.home-hub{gap:14px}}
 @media(max-width:420px){.home-quick-nav{grid-template-columns:1fr}.home-quick-nav>button{padding:11px 13px}.home-quick-nav small{font-size:9px}}
+
+.nav a.active{border-color:#ff986e;background:linear-gradient(125deg,#ff8957,#e85b2b);box-shadow:0 5px 16px #ff6b3526;color:#111b27}
