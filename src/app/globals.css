@@ -1240,3 +1240,67 @@ td{border-top-color:#30445a}
 .journey-no-games{display:grid;min-height:76px;place-items:center;padding:12px;border:1px dashed #465e75;border-radius:7px;color:#91a4b7;font-size:9px;text-align:center}
 @media(max-width:760px){.championship-journey{grid-template-columns:1fr}.journey-games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.championship-journeys-head{padding:17px}.journey-emblem{width:48px;height:48px;font-size:24px}.championship-journey{padding:12px}.journey-games{grid-template-columns:1fr}}
+
+/* Newsroom + Rivalry Center editorial upgrade */
+.rivalry-page,.newsroom-page{overflow:hidden;border:1px solid #344b63;background:linear-gradient(145deg,#16283b,#101a27);box-shadow:0 18px 42px #0003}
+.rivalry-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;overflow:hidden;padding:clamp(22px,4vw,38px);border-bottom:1px solid #3b5066;background:radial-gradient(ellipse at 82% 40%,#4a2c22 0,transparent 45%),linear-gradient(110deg,#1b3046,#142236)}
+.rivalry-hero h2{margin:8px 0;font-size:clamp(29px,4.2vw,46px);font-style:italic;letter-spacing:-1.6px}
+.rivalry-hero p{max-width:600px;margin:0;color:#b8c6d3;font-size:12px;line-height:1.65}
+.rivalry-hero-mark{display:grid;place-items:center;flex:none;width:112px;height:112px;border:2px solid #e18a55;border-radius:50%;color:#ffb17f;font-size:34px;font-weight:1000;font-style:italic;letter-spacing:-3px;transform:rotate(-9deg);box-shadow:0 0 0 10px #e18a5510,0 0 45px #e18a5520}
+.rivalry-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 18px;border-bottom:1px solid #344b63;background:#1b2b3d}
+.rivalry-toolbar-title{display:grid;gap:5px}
+.rivalry-toolbar-title b{color:#f4c58b;font-size:9px;letter-spacing:1.2px}
+.rivalry-toolbar-title span{color:#9fb0bf;font-size:10px}
+.rivalry-toolbar .controls{display:flex;align-items:center;gap:10px;padding:0}
+.rivalry-toolbar .controls>span{max-width:340px}
+.rivalry-summary-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:16px 18px 0}
+.rivalry-summary-strip article{display:grid;gap:4px;padding:12px 14px;border:1px solid #3b536d;border-radius:7px;background:linear-gradient(145deg,#21364b,#172638)}
+.rivalry-summary-strip b{color:#f4c58b;font-size:23px;font-variant-numeric:tabular-nums}
+.rivalry-summary-strip span{color:#9fb0bf;font-size:8px;font-weight:1000;letter-spacing:1px}
+.rivalry-feature-grid{padding:16px 18px}
+.rivalry-feature{border-color:#48566a;background:radial-gradient(ellipse at 100% 0,#4a3025 0,transparent 50%),linear-gradient(145deg,#20364b,#111d2b)}
+.rivalry-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rivalry-card-top>span{color:#f4c58b;font-size:8px;font-weight:1000;letter-spacing:1.3px}
+.rivalry-card-top>b{padding:4px 6px;border:1px solid #536b82;border-radius:4px;color:#aebdca;font-size:7px;letter-spacing:.7px}
+.rivalry-feature h3{margin:8px 0 4px}
+.rivalry-duel-score{display:flex;align-items:center;gap:12px;margin:8px 0 2px}
+.rivalry-duel-score>div{display:grid;gap:3px;min-width:0}
+.rivalry-duel-score>div>b{color:#fff;font-size:31px;font-variant-numeric:tabular-nums;line-height:1}
+.rivalry-duel-score>div>span{overflow:hidden;max-width:115px;color:#aebdca;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.rivalry-duel-score>i{color:#71879a;font-size:18px;font-style:normal}
+.rivalry-duel-score>small{margin-left:auto;color:#d3b27a;font-size:8px;font-weight:950}
+.rivalry-feature .rivalry-meter{height:8px;background:linear-gradient(90deg,#344b63,#53667a)}
+.rivalry-feature .rivalry-meter i{background:linear-gradient(90deg,#ed7544,#f4c58b)}
+.newsroom-topline{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:clamp(22px,4vw,36px);border-bottom:1px solid #344b63;background:radial-gradient(ellipse at 85% 20%,#4b2930 0,transparent 45%),linear-gradient(110deg,#1b2e43,#132235)}
+.newsroom-topline h2{margin:8px 0 5px;color:#f5f7fa;font-family:Georgia,serif;font-size:clamp(31px,5vw,50px);letter-spacing:-1.5px}
+.newsroom-topline p{margin:0;color:#aebdca;font-size:12px}
+.newsroom-edition-stamp{display:grid;gap:4px;flex:none;min-width:116px;padding:11px;border:1px solid #a66c43;border-radius:5px;background:#172638;text-align:center;transform:rotate(3deg)}
+.newsroom-edition-stamp>b{color:#f4c58b;font-size:25px;line-height:1}
+.newsroom-edition-stamp>span{color:#aebdca;font-size:7px;font-weight:1000;letter-spacing:1px}
+.newsroom-edition-stamp>i{margin-top:4px;padding-top:5px;border-top:1px solid #43566b;color:#ffb17f;font-size:8px;font-style:normal;font-weight:1000}
+.newsroom-heading-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid #344b63;background:#1b2b3d}
+.newsroom-heading-row h2{margin:0;color:#dfe8f0;font-size:13px;font-weight:1000;letter-spacing:1px}
+.newsroom-week-nav{display:flex;align-items:center;gap:7px}
+.newsroom-week-nav button{padding:8px 10px;border:1px solid #50677e;border-radius:5px;background:#263d54;color:#e7edf3;font-size:8px;font-weight:950}
+.newsroom-week-nav label{display:grid;gap:3px;color:#aebdca;font-size:7px;font-weight:1000;letter-spacing:.8px}
+.newsroom-week-nav select{padding:7px;border:1px solid #50677e;border-radius:5px;background:#101d2b;color:#f5f7fa;font-size:9px}
+.newsroom-masthead{margin:16px 18px 12px;border-top:3px solid #e18a55;border-bottom-color:#40566d;background:linear-gradient(90deg,#24384e,#142235)}
+.newsroom-masthead>span{color:#f5d6a1}
+.newsroom-masthead>b{color:#b5c2ce}
+.newsroom-masthead>small{color:#ffb17f}
+.newsroom-score-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:0 18px 16px}
+.newsroom-score-strip article{display:grid;gap:4px;padding:12px;border:1px solid #3c536b;border-radius:7px;background:linear-gradient(145deg,#20364b,#152537)}
+.newsroom-score-strip b{color:#f4c58b;font-size:clamp(18px,2.8vw,26px);font-variant-numeric:tabular-nums}
+.newsroom-score-strip span{color:#9fb0bf;font-size:7px;font-weight:1000;letter-spacing:.8px}
+.newsroom-lead{margin:0 18px 16px;border-color:#79505a;background:radial-gradient(ellipse at 90% 10%,#5b2932 0,transparent 48%),linear-gradient(120deg,#26384b,#111d2b)}
+.newsroom-lead .newsroom-kicker{color:#ffb17f}
+.newsroom-columns{padding:0 18px;gap:11px}
+.newsroom-columns article{border-color:#3d536b;border-radius:9px;background:linear-gradient(145deg,#21364b,#152334);box-shadow:inset 0 1px #ffffff08}
+.newsroom-columns article>span{color:#f4c58b}
+.newsroom-page>article:not(.newsroom-lead){margin:12px 18px;padding:17px 19px;border:1px solid #3d536b;border-left:3px solid #d77a4b;border-radius:8px;background:linear-gradient(110deg,#20364b,#152334)}
+.newsroom-page>article:not(.newsroom-lead)>span{color:#f4c58b;font-size:8px;font-weight:1000;letter-spacing:1.3px}
+.newsroom-page>article:not(.newsroom-lead)>h3{margin:8px 0;color:#f5f7fa;font-size:clamp(16px,2vw,21px)}
+.newsroom-page>article:not(.newsroom-lead)>p{margin:0;color:#aebdca;font-size:11px;line-height:1.7}
+.newsroom-note{margin:16px 18px;border-left-color:#e18a55;background:#18293b}
+@media(max-width:760px){.rivalry-toolbar{align-items:flex-start;flex-direction:column}.rivalry-toolbar .controls{flex-wrap:wrap}.rivalry-hero-mark{width:76px;height:76px;font-size:26px}.newsroom-score-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.newsroom-heading-row{align-items:flex-start;flex-direction:column}.newsroom-week-nav{width:100%;justify-content:space-between}}
+@media(max-width:520px){.rivalry-summary-strip{padding:12px;gap:6px}.rivalry-summary-strip article{padding:9px}.rivalry-summary-strip b{font-size:18px}.rivalry-summary-strip span{font-size:6px}.rivalry-feature-grid{padding:12px}.newsroom-topline{padding:19px}.newsroom-edition-stamp{min-width:86px;padding:8px}.newsroom-edition-stamp>b{font-size:20px}.newsroom-score-strip{padding:0 12px 12px;gap:6px}.newsroom-masthead{margin:12px}.newsroom-lead{margin:0 12px 12px;padding:21px}.newsroom-columns{padding:0 12px}.newsroom-page>article:not(.newsroom-lead){margin:10px 12px}.newsroom-note{margin:12px}}
