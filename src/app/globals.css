@@ -746,3 +746,29 @@ html{scroll-behavior:smooth}
 .home-hub>.home-section-head{margin-top:5px}
 @media(max-width:1050px){.home-pulse-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-lead-art{opacity:.45}}
 @media(max-width:650px){.home-pulse{padding:16px}.home-pulse-heading{align-items:flex-start;flex-direction:column}.home-pulse-grid{grid-template-columns:1fr}.home-pulse-card{min-height:150px}.home-lead-copy{padding:24px 19px}.home-lead-copy h2{font-size:38px;letter-spacing:-1.2px}.home-lead-art{display:none}.home-lead:after{background:linear-gradient(90deg,#0b0e14e8,#0b0e14a8)}}
+
+
+/* KFC North broadcast motion + interactive return hook */
+.home-lead-art{animation:home-emblem-float 7s ease-in-out infinite}
+.home-art-ring{animation:home-ring-pulse 5s ease-in-out infinite}
+.home-lead{isolation:isolate}
+.home-lead:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.13;background:repeating-linear-gradient(0deg,transparent 0 31px,#d8b46a 32px,#d8b46a 33px,transparent 34px 64px);mask-image:linear-gradient(90deg,transparent 30%,#000 100%)}
+.home-challenge{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.8fr);gap:22px;align-items:center;padding:24px;border:1px solid #6b4a28;border-radius:12px;background:radial-gradient(ellipse at 5% 100%,#3a2415 0,#171a20 50%,#10141b 100%);position:relative;overflow:hidden}
+.home-challenge:after{content:"KFC";position:absolute;right:18px;top:-38px;font-size:150px;font-weight:1000;font-style:italic;letter-spacing:-12px;color:#ffffff08;pointer-events:none}
+.home-challenge-copy,.home-challenge-play{position:relative;z-index:1}
+.home-challenge-copy h2{font-size:clamp(25px,3vw,36px);margin:8px 0}
+.home-challenge-copy p{color:#adb6c2;font-size:12px;line-height:1.6;max-width:500px}
+.home-challenge-question{font-size:15px;font-weight:850;color:#fff;margin-top:17px}
+.home-challenge-play{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.home-answer{min-height:48px;padding:11px;border:1px solid #555e6b;border-radius:7px;background:#222a35;color:#f3f5f8;text-align:left;font-size:12px;font-weight:800;cursor:pointer;transition:transform .18s,border-color .18s,background .18s}
+.home-answer:hover:not(:disabled){transform:translateY(-2px);border-color:#e4b75e;background:#303845}
+.home-answer:disabled{cursor:default;opacity:.85}
+.home-answer.correct{border-color:#56b98a;background:#173b30}
+.home-answer.incorrect{border-color:#d66b76;background:#421d27}
+.home-answer-feedback{grid-column:1/-1;padding:11px 13px;border-radius:7px;font-size:12px;font-weight:800;background:#222a35}
+.home-answer-feedback.correct{color:#91e0b5;background:#173b30}
+.home-answer-feedback.incorrect{color:#ffabb3;background:#421d27}
+@keyframes home-emblem-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes home-ring-pulse{0%,100%{transform:scale(.96);opacity:.55}50%{transform:scale(1.04);opacity:1}}
+@media(prefers-reduced-motion:reduce){.home-lead-art,.home-art-ring{animation:none!important}.home-answer{transition:none}}
+@media(max-width:700px){.home-challenge{grid-template-columns:1fr;padding:18px}.home-challenge-play{grid-template-columns:1fr 1fr}}
