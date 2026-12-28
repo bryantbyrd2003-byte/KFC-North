@@ -177,14 +177,17 @@ export default function Home(){
   const biggestSlide=[...rankedWithMovement].sort((a,b)=>(a.movement??0)-(b.movement??0))[0];
   const selectedTeam=teams.find(t=>t.id===selectedTeamId)||null;
   const teamGames=selectedTeam?matchups.filter(m=>m.homeTeamId===selectedTeam.id||m.awayTeamId===selectedTeam.id).sort((a,b)=>a.week-b.week):[];
-  const weeklyMatchups=matchups.filter(m=>m.week===selectedWeek&&m.homeTeamId>0&&m.awayTeamId>0).map(m=>{
-    const home=teams.find(t=>t.id===m.homeTeamId);const away=teams.find(t=>t.id===m.awayTeamId);
+  const teamById=useMemo(()=>new Map(teams.map(team=>[team.id,team])),[teams]);
+  const completedBeforeWeek=useMemo(()=>{const byTeam=new Map<number,Matchup[]>();for(const game of matchups){if(game.week<=0||game.week>=selectedWeek||game.winner==="PENDING")continue;for(const id of [game.homeTeamId,game.awayTeamId]){const list=byTeam.get(id)||[];list.push(game);byTeam.set(id,list);}}for(const list of byTeam.values())list.sort((a,b)=>b.week-a.week);return byTeam;},[matchups,selectedWeek]);
+  const headToHeadByPair=useMemo(()=>{const pairs=new Map<string,Matchup[]>();for(const game of matchups){if(game.winner==="PENDING")continue;const key=[game.homeTeamId,game.awayTeamId].sort((a,b)=>a-b).join("-");const list=pairs.get(key)||[];list.push(game);pairs.set(key,list);}return pairs;},[matchups]);
+  const weeklyMatchups=useMemo(()=>matchups.filter(m=>m.week===selectedWeek&&m.homeTeamId>0&&m.awayTeamId>0).map(m=>{
+    const home=teamById.get(m.homeTeamId);const away=teamById.get(m.awayTeamId);
     const hp=m.homeProjectedPoints;const ap=m.awayProjectedPoints;const hasProjection=typeof hp==="number"&&hp>0&&typeof ap==="number"&&ap>0;
-    const gamesPlayed=(teamId:number)=>matchups.filter(g=>g.week>0&&g.week<selectedWeek&&g.winner!=="PENDING"&&(g.homeTeamId===teamId||g.awayTeamId===teamId)).sort((a,b)=>b.week-a.week);
+    const gamesPlayed=(teamId:number)=>(completedBeforeWeek.get(teamId)||[]);
     const recentAverage=(teamId:number)=>{const recent=gamesPlayed(teamId).slice(0,3);return recent.length?recent.reduce((sum,g)=>sum+(g.homeTeamId===teamId?g.homeScore:g.awayScore),0)/recent.length:0;};
     const homeAvg=home?home.pointsFor/Math.max(1,home.wins+home.losses+home.ties):0;const awayAvg=away?away.pointsFor/Math.max(1,away.wins+away.losses+away.ties):0;
     const homeRecent=home?recentAverage(home.id):0;const awayRecent=away?recentAverage(away.id):0;
-    const rivalry=home&&away?matchups.filter(g=>g.winner!=="PENDING"&&((g.homeTeamId===home.id&&g.awayTeamId===away.id)||(g.homeTeamId===away.id&&g.awayTeamId===home.id))):[];
+    const rivalry=home&&away?(headToHeadByPair.get([home.id,away.id].sort((a,b)=>a-b).join("-"))||[]):[];
     const homeH2h=rivalry.reduce((wins,g)=>wins+(g.winner==="TIE"?0.5:(g.winner===(g.homeTeamId===home?.id?"HOME":"AWAY")?1:0)),0);
     const h2hRate=rivalry.length?homeH2h/rivalry.length:0.5;
     const projectionGap=hasProjection?hp!-ap!:0;const recentGap=homeRecent-awayRecent;const seasonGap=homeAvg-awayAvg;const h2hGap=(h2hRate-.5)*20;
@@ -192,7 +195,7 @@ export default function Home(){
     const homeProbability=hasProjection?Math.max(5,Math.min(95,Math.round(50+modelGap*1.1))):null;
     const reason=hasProjection?("60% projection edge "+projectionGap.toFixed(1)+" pts; 20% recent-form edge "+recentGap.toFixed(1)+" pts; 15% season-average edge "+seasonGap.toFixed(1)+" pts; 5% head-to-head adjustment "+h2hGap.toFixed(1)+"."):"ESPN has not supplied projections for both teams, so no winner prediction is published.";
     return {...m,home,away,hasProjection,homeProbability,predictedWinner:homeProbability===null?null:homeProbability>=50?"HOME":"AWAY",reason};
-  });
+  });,[matchups,teams,teamById,completedBeforeWeek,headToHeadByPair,selectedWeek]);
   const completedWeekly=weeklyMatchups.filter(m=>m.winner!=="PENDING");
   const closestWeekly=completedWeekly.slice().sort((a,b)=>Math.abs(a.homeScore-a.awayScore)-Math.abs(b.homeScore-b.awayScore))[0];
   const weeklyScores=completedWeekly.flatMap(m=>[{team:m.home,score:m.homeScore,opponent:m.away},{team:m.away,score:m.awayScore,opponent:m.home}]).filter(x=>x.team);
