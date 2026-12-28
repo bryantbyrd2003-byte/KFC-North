@@ -805,7 +805,7 @@ html{scroll-behavior:smooth}
 
 /* Featured matchup spotlight */
 .home-game-spotlight{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 20px;margin:0 0 13px;border:1px solid #6a4e2e;border-radius:9px;background:linear-gradient(110deg,#2a2018,#171c24 60%,#141922);position:relative;overflow:hidden}
-.home-game-spotlight:after{content:"VS";position:absolute;right:35%;top:-28px;font-size:110px;line-height:1;font-weight:1000;font-style:italic;color:#fff08;pointer-events:none}
+.home-game-spotlight:after{content:"VS";position:absolute;right:35%;top:50%;transform:translateY(-50%);font-size:clamp(72px,8vw,100px);line-height:1.05;font-weight:1000;font-style:italic;color:#ffffff08;pointer-events:none;white-space:nowrap}
 .home-game-spotlight-copy{position:relative;z-index:1;min-width:0}
 .home-game-spotlight-copy h3{font-size:clamp(17px,2.1vw,24px);margin:7px 0}
 .home-game-spotlight-copy h3 em{font-size:.65em;color:#d4b36f}
