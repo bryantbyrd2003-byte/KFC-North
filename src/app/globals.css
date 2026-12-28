@@ -1394,3 +1394,41 @@ td{border-top-color:#30445a}
 .rivalry-page .archive-block td{font-size:11px!important}
 @media(max-width:900px){.newsroom-columns article:nth-child(n){grid-column:span 6}.rivalry-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:620px){.newsroom-topline{align-items:flex-start!important;flex-direction:column}.newsroom-topline:after{right:0}.newsroom-edition-stamp{align-self:flex-end;margin-top:-12px}.newsroom-score-strip{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:1px!important}.newsroom-score-strip article{border:0!important;border-bottom:1px solid #455a70!important}.newsroom-score-strip article:nth-child(odd){border-right:1px solid #455a70!important}.newsroom-score-strip article:first-child{border-radius:6px 0 0 0!important}.newsroom-score-strip article:nth-child(2){border-radius:0 6px 0 0!important}.newsroom-score-strip article:nth-child(3){border-radius:0 0 0 6px!important}.newsroom-score-strip article:last-child{border-radius:0 0 6px 0!important}.newsroom-lead{display:block!important;min-height:0!important}.newsroom-lead>small{display:inline-block;margin-top:15px}.newsroom-columns article:nth-child(n){grid-column:1/-1;min-height:145px}.rivalry-hero{align-items:flex-start!important}.rivalry-hero-mark{width:78px!important;height:78px!important;font-size:26px!important}.rivalry-toolbar{align-items:stretch!important}.rivalry-toolbar .controls{flex-wrap:wrap}.rivalry-summary-strip{grid-template-columns:1fr!important;gap:1px!important}.rivalry-summary-strip article{min-height:62px;border-right:0!important;border-bottom:1px solid #52667a!important}.rivalry-summary-strip article:first-child{border-radius:6px 6px 0 0!important}.rivalry-summary-strip article:last-child{border-radius:0 0 6px 6px!important}.rivalry-feature-grid{grid-template-columns:1fr!important}.rivalry-feature{min-height:230px!important}.rivalry-page .archive-block{overflow-x:auto}.rivalry-page .archive-block table{min-width:620px}}
+
+/* Interaction and responsive polish — shared platform layer */
+:root{scroll-behavior:smooth;scroll-padding-top:18px}
+html{color-scheme:dark}
+button,select,input,textarea{accent-color:#e18a55}
+button,a,select{ -webkit-tap-highlight-color:transparent }
+button{transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease}
+button:disabled{cursor:not-allowed!important;opacity:.48;filter:saturate(.55)}
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #f2b47f;outline-offset:3px}
+:where(input,select,textarea){color-scheme:dark}
+:where(input,select,textarea):focus-visible{border-color:#e18a55;box-shadow:0 0 0 3px #e18a5522}
+:where(table){font-variant-numeric:tabular-nums}
+:where(th){white-space:nowrap}
+:where(td){line-height:1.45}
+.archive-block{overscroll-behavior-x:contain}
+.archive-block table{min-width:520px}
+.nav{scrollbar-width:thin;scrollbar-color:#53677b transparent;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+.nav a{scroll-snap-align:start;min-height:40px;display:inline-flex;align-items:center;justify-content:center;transition:background .18s ease,color .18s ease,transform .18s ease}
+.nav a:hover{transform:translateY(-1px)}
+.card,.team-card,.award-card,.champion-card,.manager-directory-card{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+:where(.card,.team-card,.award-card,.champion-card,.manager-directory-card):focus-within{border-color:#e18a55}
+@media(max-width:760px){
+  .shell{padding-left:12px;padding-right:12px}
+  .top{align-items:flex-start}
+  .nav{margin-inline:-2px;padding:11px 2px}
+  .nav a{flex:none}
+  .archive-block{max-width:100%;overflow-x:auto}
+  .archive-block table{width:max-content;min-width:100%}
+}
+@media(max-width:420px){
+  .brand{font-size:27px}
+  .top{gap:10px}
+  .auth-entry a,.auth-entry button{min-height:38px}
+}
+@media(prefers-reduced-motion:reduce){
+  :root{scroll-behavior:auto}
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
