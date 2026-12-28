@@ -76,6 +76,7 @@ export default function Home(){
   const [rivalryArchiveError,setRivalryArchiveError]=useState("");
   const [rivalryView,setRivalryView]=useState<"season"|"all-time">("season");
   const [selectedWeek,setSelectedWeek]=useState(1);
+  const [challengeAnswer,setChallengeAnswer]=useState<number|null>(null);
   const [selectedTeamId,setSelectedTeamId]=useState<number|null>(null);
   const [teamArchive,setTeamArchive]=useState<any[]>([]);
   const [teamArchiveLoading,setTeamArchiveLoading]=useState(false);
@@ -220,6 +221,12 @@ export default function Home(){
           <div><span>POINTS LEADER</span><b className="home-stat-name">{scoringLeader?.ownerName||"—"}</b><small>{scoringLeader?fmt(scoringLeader.pointsFor)+" TOTAL POINTS":"NO VERIFIED SCORING DATA"}</small></div>
           <div><span>TOP RECORD</span><b className="home-stat-record">{featured?featured.wins+"-"+featured.losses+"-"+featured.ties:"—"}</b><small>{featured?.ownerName||"AWAITING RESULTS"}</small></div>
         </div>
+        <section className="home-challenge">
+          <div className="home-challenge-copy"><span className="home-kicker">KFC NORTH IQ · QUICK CHALLENGE</span><h2>Know your league?</h2><p>A quick question pulled from the verified {season} season. Pick your answer and see if you know the numbers.</p><div className="home-challenge-question">Which manager's team has scored the most points this season?</div></div>
+          <div className="home-challenge-play">
+            {(()=>{const leader=teams.slice().sort((a,b)=>b.pointsFor-a.pointsFor)[0];const options=[...teams.slice().sort((a,b)=>a.name.localeCompare(b.name)).slice(0,3)];if(leader&&!options.some(t=>t.id===leader.id))options[3]=leader;return <>{options.map(team=><button key={team.id} type="button" className={"home-answer"+(challengeAnswer===team.id?(team.id===leader?.id?" correct":" incorrect"):"")} onClick={()=>setChallengeAnswer(team.id)} disabled={challengeAnswer!==null}>{team.ownerName||team.name}</button>)}{challengeAnswer!==null&&<div className={"home-answer-feedback "+(challengeAnswer===leader?.id?"correct":"incorrect")}>{challengeAnswer===leader?.id?"That's right. You know ball.": "Not quite. "+(leader?.ownerName||leader?.name||"The leader")+" is on top with "+(leader?fmt(leader.pointsFor)+" points.":"the highest verified total.")}</div>}</>;})()}
+          </div>
+        </section>
         <section className="home-pulse">
           <div className="home-pulse-heading"><div><span className="home-kicker">THE LEAGUE NEVER SLEEPS</span><h2>Your KFC North pulse.</h2><p>Fresh storylines from the selected season. Come back next week and see what changed.</p></div><div className="home-season-control"><label htmlFor="home-season">SEASON</label><select id="home-season" value={season} onChange={e=>setSeason(Number(e.target.value))}>{years.map(y=><option key={y} value={y}>{y}</option>)}</select></div></div>
           <div className="home-pulse-grid">
@@ -244,7 +251,7 @@ export default function Home(){
           </section>
         </div>
         <section className="home-feature-panel home-matchup-panel">
-          <div className="home-panel-head"><div><span className="home-kicker">THE WEEKLY SHOWDOWN</span><h3>Week {selectedWeek} matchups</h3><p>Every matchup has a consequence. Here's what's on the board.</p></div><div className="home-week-select"><label htmlFor="home-week">SELECT WEEK</label><select id="home-week" value={selectedWeek} onChange={e=>setSelectedWeek(Number(e.target.value))}>{weeks.map(w=><option key={w} value={w}>WEEK {w}</option>)}</select></div></div>
+          <div className="home-panel-head"><div><span className="home-kicker">THE WEEKLY SHOWDOWN</span><h3>Week {selectedWeek} matchups</h3><p>Every matchup has a consequence. Here's what's on the board.</p></div><div className="home-week-select"><label htmlFor="home-week">SELECT WEEK</label><select id="home-week" value={selectedWeek} onChange={e=>{setSelectedWeek(Number(e.target.value));setChallengeAnswer(null)}}>{weeks.map(w=><option key={w} value={w}>WEEK {w}</option>)}</select></div></div>
           {homeGames.length?<div className="home-matchup-grid">{homeGames.map(m=><article className="home-matchup-tile" key={m.id}><div className="home-matchup-meta"><span>WEEK {m.week}</span><b className={m.winner==="PENDING"?"home-status-pending":"home-status-final"}>{m.winner==="PENDING"?"UPCOMING / LIVE":"FINAL"}</b></div><div className="home-matchup-team"><span>{m.home?.name||"Home team"}</span><b>{m.winner==="PENDING"?"—":fmt(m.homeScore)}</b></div><div className="home-matchup-team"><span>{m.away?.name||"Away team"}</span><b>{m.winner==="PENDING"?"—":fmt(m.awayScore)}</b></div><div className="home-matchup-bottom"><span>{m.home?.ownerName||"Manager"} vs {m.away?.ownerName||"Manager"}</span><span>{m.winner==="PENDING"?"THE STAGE IS SET":"FINAL SCORE"}</span></div></article>)}</div>:<div className="home-empty">No matchup records were returned for Week {selectedWeek}.</div>}
           <div className="home-matchup-cta"><span>Want the full breakdown, projections and weekly recap?</span><button type="button" onClick={()=>setTab("WEEKLY HUDDLE")}>OPEN WEEKLY HUDDLE ↗</button></div>
         </section>
