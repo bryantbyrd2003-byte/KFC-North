@@ -1092,3 +1092,11 @@ body{
 .playoff-game-result strong{overflow:hidden;color:#ffb17f;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:760px){.playoff-bracket-list{grid-template-columns:1fr}.draft-board-heading{padding:17px}.draft-board-table{min-width:790px}}
 @media(max-width:420px){.playoff-side{grid-template-columns:34px minmax(0,1fr) auto;padding:12px 10px}.playoff-game-result{align-items:flex-start;flex-direction:column;gap:5px}}
+
+/* Keep the first draft selection clear of the sticky site navigation */
+.draft-board-wrap{scroll-margin-top:104px}
+.draft-table-scroll{padding-top:7px;scroll-margin-top:104px}
+.draft-board-table tbody tr:first-child td{border-top:1px solid #435b73;background:#263b50}
+.draft-board-table tbody tr:first-child .draft-pick-number{min-width:42px;height:33px;box-shadow:0 0 0 3px #ff6b3520,0 5px 14px #0003}
+.draft-board-table tbody tr:first-child td:nth-child(6) strong{color:#fff;font-size:13px}
+@media(max-width:760px){.draft-board-wrap{scroll-margin-top:82px}.draft-table-scroll{scroll-margin-top:82px}}
