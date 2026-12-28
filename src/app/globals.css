@@ -801,3 +801,18 @@ html{scroll-behavior:smooth}
 .home-game-footer button{border:0;background:none;color:#ff818b;font-size:9px;font-weight:950;letter-spacing:.8px}
 .home-game-disclaimer{margin:13px 0 0;color:#87919e;font-size:9px;line-height:1.5}
 @media(max-width:760px){.home-game-heading{align-items:flex-start;flex-direction:column}.home-game-matchups{grid-template-columns:1fr}.home-game-center{padding:17px}.home-game-footer{align-items:flex-start;flex-direction:column}}
+
+
+/* Featured matchup spotlight */
+.home-game-spotlight{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 20px;margin:0 0 13px;border:1px solid #6a4e2e;border-radius:9px;background:linear-gradient(110deg,#2a2018,#171c24 60%,#141922);position:relative;overflow:hidden}
+.home-game-spotlight:after{content:"VS";position:absolute;right:35%;top:-28px;font-size:110px;line-height:1;font-weight:1000;font-style:italic;color:#fff08;pointer-events:none}
+.home-game-spotlight-copy{position:relative;z-index:1;min-width:0}
+.home-game-spotlight-copy h3{font-size:clamp(17px,2.1vw,24px);margin:7px 0}
+.home-game-spotlight-copy h3 em{font-size:.65em;color:#d4b36f}
+.home-game-spotlight-copy p{font-size:10px;line-height:1.55;color:#aeb6c2;margin:0;max-width:500px}
+.home-game-spotlight-numbers{position:relative;z-index:1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end}
+.home-game-spotlight-numbers>div{display:grid;gap:3px;min-width:68px}
+.home-game-spotlight-numbers>div span{font-size:8px;color:#b5bdc8;font-weight:800;letter-spacing:.6px}
+.home-game-spotlight-numbers>div b{font-size:22px;color:#f1d08c}
+.home-game-spotlight-numbers>strong{font-size:9px;letter-spacing:.8px;color:#f2c879;max-width:145px}
+@media(max-width:650px){.home-game-spotlight{align-items:flex-start;flex-direction:column;padding:15px}.home-game-spotlight-numbers{justify-content:flex-start}}
