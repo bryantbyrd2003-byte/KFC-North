@@ -1178,3 +1178,32 @@ td{border-top-color:#30445a}
 @media(max-width:420px){.home-quick-nav{grid-template-columns:1fr}.home-quick-nav>button{padding:11px 13px}.home-quick-nav small{font-size:9px}}
 
 .nav a.active{border-color:#ff986e;background:linear-gradient(125deg,#ff8957,#e85b2b);box-shadow:0 5px 16px #ff6b3526;color:#111b27}
+
+/* Champions Corner — verified title history */
+.champions-wall{position:relative;overflow:hidden;margin:18px 0 22px;border:1px solid #405b75;border-radius:13px;background:radial-gradient(ellipse at 90% 0,#315474 0,transparent 48%),linear-gradient(145deg,#172b40,#101b29);box-shadow:0 16px 38px #0003}
+.champions-wall-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 24px;border-bottom:1px solid #344b63}
+.champions-wall-head h2{margin:6px 0;font-size:clamp(22px,3vw,30px);font-style:italic;letter-spacing:-.7px}
+.champions-wall-head p{max-width:620px;margin:0;color:#aebdca;font-size:11px;line-height:1.6}
+.champions-wall-mark{display:grid;place-items:center;flex:none;width:66px;height:66px;border:1px solid #b58b4d;border-radius:50%;background:radial-gradient(circle,#4b3c29,#182a3d 70%);font-size:31px;box-shadow:0 0 0 8px #f4c58b08}
+.champions-wall-count{display:flex;align-items:center;gap:10px;padding:13px 22px;border-bottom:1px solid #344b63;background:#ffffff04}
+.champions-wall-count>b{color:#f4c58b;font-size:22px;font-variant-numeric:tabular-nums}
+.champions-wall-count>span{color:#e7edf3;font-size:9px;font-weight:1000;letter-spacing:1px}
+.champions-wall-count>i{width:1px;height:17px;margin:0 4px;background:#435b73}
+.champions-wall-count>small{color:#91a4b7;font-size:9px}
+.champions-wall-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px}
+.champion-season-card{position:relative;display:flex;min-width:0;flex-direction:column;align-items:flex-start;overflow:hidden;padding:17px;border:1px solid #3b536d;border-radius:9px;background:linear-gradient(145deg,#20364e,#142438);box-shadow:inset 0 1px #ffffff0a}
+.champion-season-card:after{position:absolute;right:-26px;top:24px;width:95px;height:95px;border:1px solid #f4c58b12;border-radius:50%;box-shadow:0 0 0 13px #f4c58b06,0 0 0 27px #f4c58b04;content:"";pointer-events:none}
+.champion-season-card.champion-latest{border-color:#a66c43;background:radial-gradient(ellipse at 100% 0,#5a3b2b 0,transparent 55%),linear-gradient(145deg,#263b50,#142438)}
+.champion-season-top{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px}
+.champion-season-top span{color:#f4c58b;font-size:10px;font-weight:1000;letter-spacing:1.2px}
+.champion-season-top b{padding:4px 6px;border:1px solid #526b80;border-radius:4px;color:#aebdca;font-size:7px;letter-spacing:.7px}
+.champion-latest .champion-season-top b{border-color:#a66c43;color:#ffb17f}
+.champion-trophy{display:grid;place-items:center;width:49px;height:49px;margin:18px 0 12px;border:1px solid #a77d49;border-radius:10px;background:linear-gradient(145deg,#4a3b2b,#1a2c40);font-size:26px;box-shadow:0 7px 16px #0003}
+.champion-team{position:relative;z-index:1;overflow:hidden;width:100%;color:#f5f7fa;font-size:17px;font-weight:1000;letter-spacing:-.3px;text-overflow:ellipsis;white-space:nowrap}
+.champion-season-card>strong{margin-top:5px;color:#ffb17f;font-size:12px}
+.champion-season-card>p{flex:1;margin:10px 0 15px;color:#aebdca;font-size:9px;line-height:1.55}
+.champion-season-card>button{width:100%;padding:9px 10px;border:1px solid #506b83;border-radius:5px;background:#263d54;color:#eaf0f5;font-size:8px;font-weight:1000;letter-spacing:.8px;text-align:left}
+.champion-season-card>button:hover{border-color:#ff986e;background:#304b65}
+.champions-wall-empty{padding:22px;color:#aebdca;font-size:11px}
+@media(max-width:900px){.champions-wall-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.champions-wall-head{padding:17px}.champions-wall-mark{width:50px;height:50px;font-size:23px}.champions-wall-grid{grid-template-columns:1fr;padding:11px}.champion-season-card{padding:15px}.champions-wall-count{align-items:flex-start;flex-wrap:wrap}.champions-wall-count>i{display:none}.champions-wall-count>small{flex-basis:100%}}
