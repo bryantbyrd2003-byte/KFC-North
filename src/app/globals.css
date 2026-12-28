@@ -1045,3 +1045,9 @@ body{
 .nav a:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline-color:#ff986e}
 @media(max-width:760px){.home-nfl-strip-games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.home-nfl-strip{padding:15px}.home-nfl-strip-head{align-items:flex-start;flex-direction:column}.home-nfl-strip-games{grid-template-columns:1fr 1fr}.home-nfl-mini-game{padding:10px}}
+
+.nfl-date-controls{display:flex;align-items:end;gap:8px;flex-wrap:wrap;padding:12px;border:1px solid #34465c;border-radius:8px;background:#142235}
+.nfl-date-controls label{display:grid;gap:5px;color:#aebdca;font-size:8px;font-weight:950;letter-spacing:1px}
+.nfl-date-controls input{min-height:36px;padding:7px 10px;border:1px solid #53677e;border-radius:5px;background:#101827;color:#f4f6f8;color-scheme:dark;font-size:11px}
+.nfl-date-controls button{min-height:36px}
+@media(max-width:520px){.nfl-date-controls{display:grid;grid-template-columns:1fr 1fr}.nfl-date-controls label{grid-column:1/-1}.nfl-date-controls button{width:100%;padding:8px}}
