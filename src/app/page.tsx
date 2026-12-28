@@ -77,6 +77,8 @@ export default function Home(){
   const [rivalryView,setRivalryView]=useState<"season"|"all-time">("season");
   const [selectedWeek,setSelectedWeek]=useState(1);
   const [challengeAnswer,setChallengeAnswer]=useState<number|null>(null);
+  const [gamePicks,setGamePicks]=useState<Record<string,"HOME"|"AWAY">>({});
+  const [picksReady,setPicksReady]=useState(false);
   const [selectedTeamId,setSelectedTeamId]=useState<number|null>(null);
   const [teamArchive,setTeamArchive]=useState<any[]>([]);
   const [teamArchiveLoading,setTeamArchiveLoading]=useState(false);
@@ -104,6 +106,8 @@ export default function Home(){
   const managerProfileHref=(managerId:string|number|null|undefined)=>{const username=managerId==null?undefined:managerProfileUrls[String(managerId)];return username?"/managers/"+encodeURIComponent(username):null;};
   useEffect(()=>{let live=true;let supabase:any;try{supabase=createClient();supabase.auth.getUser().then(({data}:{data:{user:any}})=>{if(live){setSignedInEmail(data.user?.email??null);setAuthReady(true);}});const {data:{subscription}}=supabase.auth.onAuthStateChange((_event:string,session:any)=>{if(live)setSignedInEmail(session?.user?.email??null);});return()=>{live=false;subscription.unsubscribe();};}catch{setAuthReady(true);return()=>{live=false;};}},[]);
   async function handleSignOut(){try{const supabase=createClient();await supabase.auth.signOut();setSignedInEmail(null);}catch{}}
+  useEffect(()=>{try{const raw=window.localStorage.getItem("kfc-north-picks-v1");if(raw){const saved=JSON.parse(raw);if(saved&&typeof saved==="object")setGamePicks(saved);}}catch{}setPicksReady(true);},[]);
+  useEffect(()=>{if(!picksReady)return;try{window.localStorage.setItem("kfc-north-picks-v1",JSON.stringify(gamePicks));}catch{}},[gamePicks,picksReady]);
   useEffect(()=>{let live=true;setLoading(true);setError("");setData(null);
     fetch(`/api/leagues/${encodeURIComponent(leagueId)}/${season}`)
       .then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.warnings?.join(" ")||d.error||"ESPN data unavailable");return d})
@@ -221,6 +225,12 @@ export default function Home(){
           <div><span>POINTS LEADER</span><b className="home-stat-name">{scoringLeader?.ownerName||"—"}</b><small>{scoringLeader?fmt(scoringLeader.pointsFor)+" TOTAL POINTS":"NO VERIFIED SCORING DATA"}</small></div>
           <div><span>TOP RECORD</span><b className="home-stat-record">{featured?featured.wins+"-"+featured.losses+"-"+featured.ties:"—"}</b><small>{featured?.ownerName||"AWAITING RESULTS"}</small></div>
         </div>
+        <section className="home-game-center">
+          <div className="home-game-heading"><div><span className="home-kicker">PREDICTION DESK · WEEK {selectedWeek}</span><h2>Call your shots.</h2><p>Pick the winner in every matchup. Correct picks earn a point once the ESPN result is final.</p></div><div className="home-game-season"><span>YOUR PICK RECORD</span><b>{weeklyMatchups.filter(m=>m.winner!=="PENDING"&&gamePicks[String(season)+"-"+String(m.week)+"-"+String(m.id)]).filter(m=>gamePicks[String(season)+"-"+String(m.week)+"-"+String(m.id)]===(m.winner==="HOME"?"HOME":"AWAY")).length} / {weeklyMatchups.filter(m=>m.winner!=="PENDING"&&gamePicks[String(season)+"-"+String(m.week)+"-"+String(m.id)]).length}</b><small>THIS WEEK · SAVED ON THIS DEVICE</small></div></div>
+          <div className="home-game-matchups">{weeklyMatchups.map(m=>{const key=String(season)+"-"+String(m.week)+"-"+String(m.id);const pick=gamePicks[key];const done=m.winner!=="PENDING";const correct=done&&pick===m.winner;return <article className="home-game-matchup" key={m.id}><div className="home-game-matchup-top"><span>WEEK {m.week}</span><b className={done?"":"pending"}>{done?"FINAL":"PICK A WINNER"}</b></div><div className="home-game-choice"><button type="button" disabled={done} className={pick==="HOME"?"selected":""} onClick={()=>setGamePicks(prev=>({...prev,[key]:"HOME"}))}><span>{m.home?.name||"Home team"}</span><small>{m.home?.ownerName||"Manager"}</small>{done&&<b>{fmt(m.homeScore)}</b>}</button><span className="home-game-vs">VS</span><button type="button" disabled={done} className={pick==="AWAY"?"selected":""} onClick={()=>setGamePicks(prev=>({...prev,[key]:"AWAY"}))}><span>{m.away?.name||"Away team"}</span><small>{m.away?.ownerName||"Manager"}</small>{done&&<b>{fmt(m.awayScore)}</b>}</button></div><div className="home-game-result">{done?(pick?(correct?"✓ Correct pick · +1 point":"✕ Not this time"):"Final · No pick recorded"):pick?"Pick saved on this device":"Choose a side to make your pick"}</div></article>})}</div>
+          <div className="home-game-footer"><span>{weeklyMatchups.filter(m=>m.winner==="PENDING").length} open picks · {weeklyMatchups.filter(m=>m.winner!=="PENDING").length} final results</span><button type="button" onClick={()=>setTab("WEEKLY HUDDLE")}>OPEN FULL MATCHUP BREAKDOWN ↗</button></div>
+          <p className="home-game-disclaimer">Picks are currently saved privately in this browser. They are not yet shared with other managers or included in a league-wide leaderboard.</p>
+        </section>
         <section className="home-challenge">
           <div className="home-challenge-copy"><span className="home-kicker">KFC NORTH IQ · QUICK CHALLENGE</span><h2>Know your league?</h2><p>A quick question pulled from the verified {season} season. Pick your answer and see if you know the numbers.</p><div className="home-challenge-question">Which manager's team has scored the most points this season?</div></div>
           <div className="home-challenge-play">
