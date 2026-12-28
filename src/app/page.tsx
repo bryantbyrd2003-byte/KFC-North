@@ -78,7 +78,7 @@ export default function Home(){
   const [selectedWeek,setSelectedWeek]=useState(1);
   const [challengeAnswer,setChallengeAnswer]=useState<number|null>(null);
   const [gamePicks,setGamePicks]=useState<Record<string,"HOME"|"AWAY">>({});
-  const [picksReady,setPicksReady]=useState(false);
+  const [loadedPickScope,setLoadedPickScope]=useState("");
   const [selectedTeamId,setSelectedTeamId]=useState<number|null>(null);
   const [teamArchive,setTeamArchive]=useState<any[]>([]);
   const [teamArchiveLoading,setTeamArchiveLoading]=useState(false);
@@ -106,8 +106,9 @@ export default function Home(){
   const managerProfileHref=(managerId:string|number|null|undefined)=>{const username=managerId==null?undefined:managerProfileUrls[String(managerId)];return username?"/managers/"+encodeURIComponent(username):null;};
   useEffect(()=>{let live=true;let supabase:any;try{supabase=createClient();supabase.auth.getUser().then(({data}:{data:{user:any}})=>{if(live){setSignedInEmail(data.user?.email??null);setAuthReady(true);}});const {data:{subscription}}=supabase.auth.onAuthStateChange((_event:string,session:any)=>{if(live)setSignedInEmail(session?.user?.email??null);});return()=>{live=false;subscription.unsubscribe();};}catch{setAuthReady(true);return()=>{live=false;};}},[]);
   async function handleSignOut(){try{const supabase=createClient();await supabase.auth.signOut();setSignedInEmail(null);}catch{}}
-  useEffect(()=>{try{const raw=window.localStorage.getItem("kfc-north-picks-v1");if(raw){const saved=JSON.parse(raw);if(saved&&typeof saved==="object")setGamePicks(saved);}}catch{}setPicksReady(true);},[]);
-  useEffect(()=>{if(!picksReady)return;try{window.localStorage.setItem("kfc-north-picks-v1",JSON.stringify(gamePicks));}catch{}},[gamePicks,picksReady]);
+  const pickScope=leagueId+"-"+season;
+  useEffect(()=>{let saved:Record<string,"HOME"|"AWAY">={};try{const raw=window.localStorage.getItem("kfc-north-picks-v2-"+pickScope);if(raw){const parsed=JSON.parse(raw);if(parsed&&typeof parsed==="object")saved=parsed;}}catch{}setGamePicks(saved);setLoadedPickScope(pickScope);},[pickScope]);
+  useEffect(()=>{if(loadedPickScope!==pickScope)return;try{window.localStorage.setItem("kfc-north-picks-v2-"+pickScope,JSON.stringify(gamePicks));}catch{}},[gamePicks,loadedPickScope,pickScope]);
   useEffect(()=>{let live=true;setLoading(true);setError("");setData(null);
     fetch(`/api/leagues/${encodeURIComponent(leagueId)}/${season}`)
       .then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.warnings?.join(" ")||d.error||"ESPN data unavailable");return d})
