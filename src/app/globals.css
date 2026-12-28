@@ -822,3 +822,47 @@ html{scroll-behavior:smooth}
 .home-game-week-select{display:grid;gap:5px;min-width:105px;padding:10px 12px;border:1px solid #424b58;border-radius:8px;background:#151b24;color:#b7c0cb;font-size:8px;font-weight:900;letter-spacing:1.2px}
 .home-game-week-select select{min-width:95px;border:0;outline:0;background:transparent;color:#f3f5f8;font-size:12px;font-weight:850}
 @media(max-width:760px){.home-game-tools{width:100%;justify-content:flex-start}.home-game-season{flex:1}}
+
+
+/* Broadcast polish pass — clearer interaction states and responsive touch targets */
+:where(button,a,select,input,textarea,[role="button"]):focus-visible{
+  outline:2px solid #f0c56d;
+  outline-offset:3px;
+}
+.home-pulse-card,.home-game-matchup,.home-lead,.home-challenge{
+  transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+.home-pulse-card:hover,.home-game-matchup:hover{
+  border-color:#77603b;
+  box-shadow:0 12px 30px #0004;
+}
+.home-pulse-card button:focus-visible,.home-game-footer button:focus-visible{
+  outline-offset:5px;
+}
+.home-game-choice button:focus-visible{
+  outline:2px solid #f0c56d;
+  outline-offset:3px;
+}
+.home-game-choice button.selected{
+  box-shadow:inset 0 0 0 1px #e4bd70,0 0 0 3px #e4bd7018;
+}
+.home-game-matchup-top b.pending{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+.home-game-matchup-top b.pending:before{
+  content:"";
+  width:6px;height:6px;border-radius:50%;
+  background:#ee8189;
+  box-shadow:0 0 0 3px #ee81891c;
+}
+.home-game-disclaimer{
+  max-width:850px;
+}
+@media(hover:none){
+  .home-pulse-card:hover,.home-game-matchup:hover{box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-pulse-card,.home-game-matchup,.home-lead,.home-challenge{transition:none}
+}
