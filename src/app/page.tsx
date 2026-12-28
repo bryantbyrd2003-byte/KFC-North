@@ -190,11 +190,11 @@ export default function Home(){
   return <main className="shell">
     <header className="top"><div><div className="brand">{nameLead} <span>{nameAccent}</span></div><div className="tag">FANTASY FOOTBALL LEAGUE</div></div><div className="top-actions"><div className="tag">LEAGUE ID {leagueId}</div><div className="auth-entry"><Link href="/managers">MANAGERS</Link>{signedInEmail?<><Link href="/account">MY ACCOUNT</Link><button type="button" onClick={handleSignOut}>SIGN OUT</button></>:<><Link href="/login">SIGN IN</Link><Link href="/signup">JOIN</Link></>}</div></div></header>
     <nav className="nav">{nav.map(n=><a href="#" key={n} className={(n==="DRAFT & PLAYOFFS"?(tab==="DRAFT HISTORY"||tab==="PLAYOFF HISTORY"):tab===n)?"active":""} onClick={e=>{e.preventDefault();setTab(n==="DRAFT & PLAYOFFS"?"DRAFT HISTORY":n);setSelectedTeamId(null)}}>{n}</a>)}</nav>
-    <section className="hero"><div className="eyebrow">THE OFFICIAL HOME OF</div><h1>{nameLead} <span>{nameAccent}</span></h1><div className="tag">WEEKLY MATCHUPS · LEAGUE HISTORY · RECORDS · BRAGGING RIGHTS</div></section>
-    <div className="panel"><h2>{pages[tab]}</h2><div className="pad controls">
+    {tab!=="HOME"&&<section className="hero"><div className="eyebrow">THE OFFICIAL HOME OF</div><h1>{nameLead} <span>{nameAccent}</span></h1><div className="tag">WEEKLY MATCHUPS · LEAGUE HISTORY · RECORDS · BRAGGING RIGHTS</div></section>}
+    {tab!=="HOME"&&<div className="panel"><h2>{pages[tab]}</h2><div className="pad controls">
       <label>ESPN league ID <input value={leagueId} onChange={e=>setLeagueId(e.target.value.replace(/\D/g,""))} inputMode="numeric" placeholder="Enter ESPN league ID" /></label>
       <label>Season <select value={season} onChange={e=>setSeason(Number(e.target.value))}>{years.map(y=><option key={y}>{y}</option>)}</select></label>
-    </div></div>
+    </div></div>}
     {loading&&<div className="panel"><div className="pad">Connecting to ESPN and loading {season} league data…</div></div>}
     {error&&!loading&&<div className="error"><b>ESPN data could not be verified.</b><p>{error}</p><small>No sample statistics are substituted. Some historical or private leagues may require server-side ESPN authentication.</small></div>}
     {data?.status==="ok"&&!loading&&tab==="HOME"&&(()=>{
@@ -202,7 +202,7 @@ export default function Home(){
       const featured=rankedTeams[0];
       const scoringLeader=teams.slice().sort((a,b)=>b.pointsFor-a.pointsFor)[0];
       const defensiveLeader=teams.slice().sort((a,b)=>a.pointsAgainst-b.pointsAgainst)[0];
-      const homeGames=weeklyMatchups.slice(0,4);
+      const homeGames=weeklyMatchups.slice().sort((a,b)=>{const ap=a.winner==="PENDING"?0:1,bp=b.winner==="PENDING"?0:1;return ap-bp;}).slice(0,4);
       const seasonLabel=season===2024?"ARCHIVE INCOMPLETE · NO VERIFIED STATS":season+" SEASON";
       return <div className="home-hub">
         <section className="home-lead">
@@ -220,6 +220,15 @@ export default function Home(){
           <div><span>POINTS LEADER</span><b className="home-stat-name">{scoringLeader?.ownerName||"—"}</b><small>{scoringLeader?fmt(scoringLeader.pointsFor)+" TOTAL POINTS":"NO VERIFIED SCORING DATA"}</small></div>
           <div><span>TOP RECORD</span><b className="home-stat-record">{featured?featured.wins+"-"+featured.losses+"-"+featured.ties:"—"}</b><small>{featured?.ownerName||"AWAITING RESULTS"}</small></div>
         </div>
+        <section className="home-pulse">
+          <div className="home-pulse-heading"><div><span className="home-kicker">THE LEAGUE NEVER SLEEPS</span><h2>Your KFC North pulse.</h2><p>Fresh storylines from the selected season. Come back next week and see what changed.</p></div><div className="home-season-control"><label htmlFor="home-season">SEASON</label><select id="home-season" value={season} onChange={e=>setSeason(Number(e.target.value))}>{years.map(y=><option key={y} value={y}>{y}</option>)}</select></div></div>
+          <div className="home-pulse-grid">
+            <article className="home-pulse-card home-pulse-feature"><span className="home-pulse-label">THE BIGGEST STORY</span><b>{upsetGame?upsetGame.winner.name+" pulls the upset":hotManager?(hotManager.team.ownerName||hotManager.team.name)+" is rolling":"The race is wide open"}</b><p>{upsetGame?upsetGame.winner.name+" beat "+upsetGame.loser.name+" despite entering with the weaker recent record.":hotManager?hotManager.streak+" straight wins. The rest of the league has officially been put on notice.":"As results come in, this spot will surface the biggest verified storyline."}</p><button type="button" onClick={()=>setTab("NEWSROOM")}>READ THE NEWSROOM ↗</button></article>
+            <article className="home-pulse-card"><span className="home-pulse-label">POWER SHIFT</span><b>{meaningfulRiser?meaningfulRiser.team.ownerName||meaningfulRiser.team.name:"No movement yet"}</b><strong>{meaningfulRiser?"↑ "+meaningfulRiser.movement+" places":"—"}</strong><p>{meaningfulRiser?"The biggest climb in the current power rankings.":"Rank movement appears after enough completed games."}</p><button type="button" onClick={()=>setTab("POWER RANKINGS")}>TRACK THE RANKINGS ↗</button></article>
+            <article className="home-pulse-card"><span className="home-pulse-label">RIVALRY WATCH</span><b>{rivalryRows[0]?rivalryRows[0].a.name+" vs. "+rivalryRows[0].b.name:"Rivalries are forming"}</b><strong>{rivalryRows[0]?rivalryRows[0].series:"—"}</strong><p>{rivalryRows[0]?rivalryRows[0].games.length+" completed meetings. "+(rivalryRows[0].streakWinner?rivalryRows[0].streakWinner.name+" owns the current "+rivalryRows[0].streak+"-game streak.":"The latest meeting was a tie."):"The rivalry board fills as repeat matchups are completed."}</p><button type="button" onClick={()=>setTab("RIVALRY CENTER")}>OPEN RIVALRY CENTER ↗</button></article>
+            <article className="home-pulse-card"><span className="home-pulse-label">UNDER PRESSURE</span><b>{coldManager?coldManager.team.ownerName||coldManager.team.name:"Next result could change everything"}</b><strong>{coldManager?coldManager.streak+" straight losses":"—"}</strong><p>{coldManager?"A response is needed to stop the slide.":"The pressure meter updates as completed matchups arrive."}</p><button type="button" onClick={()=>setTab("WEEKLY HUDDLE")}>VIEW THIS WEEK ↗</button></article>
+          </div>
+        </section>
         <div className="home-section-head"><div><span className="home-kicker">THE LEAGUE AT A GLANCE</span><h2>Inside KFC North</h2></div><span className="home-updated">ESPN DATA · {season}</span></div>
         <div className="home-main-grid">
           <section className="home-feature-panel">
