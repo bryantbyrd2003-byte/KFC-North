@@ -816,3 +816,9 @@ html{scroll-behavior:smooth}
 .home-game-spotlight-numbers>div b{font-size:22px;color:#f1d08c}
 .home-game-spotlight-numbers>strong{font-size:9px;letter-spacing:.8px;color:#f2c879;max-width:145px}
 @media(max-width:650px){.home-game-spotlight{align-items:flex-start;flex-direction:column;padding:15px}.home-game-spotlight-numbers{justify-content:flex-start}}
+
+
+.home-game-tools{display:flex;align-items:stretch;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.home-game-week-select{display:grid;gap:5px;min-width:105px;padding:10px 12px;border:1px solid #424b58;border-radius:8px;background:#151b24;color:#b7c0cb;font-size:8px;font-weight:900;letter-spacing:1.2px}
+.home-game-week-select select{min-width:95px;border:0;outline:0;background:transparent;color:#f3f5f8;font-size:12px;font-weight:850}
+@media(max-width:760px){.home-game-tools{width:100%;justify-content:flex-start}.home-game-season{flex:1}}
