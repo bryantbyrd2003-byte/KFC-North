@@ -1593,3 +1593,29 @@ button:disabled{cursor:not-allowed!important;opacity:.48;filter:saturate(.55)}
 .newsroom-stat-tile-3{background:linear-gradient(145deg,#3b3429,#1b202a)}
 @media(max-width:760px){.newsroom-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.newsroom-stat-grid{gap:7px}.newsroom-stat-tile{padding:12px;min-height:132px}.newsroom-stat-tile-top span{font-size:7px}.newsroom-stat-tile>strong{font-size:26px}}
+
+/* Expandable ESPN box scores */
+.boxscore-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:13px;padding:11px 12px;border:1px solid rgba(232,183,127,.28);border-radius:8px;background:rgba(232,183,127,.07);color:#f2c895;font-size:10px;font-weight:900;letter-spacing:1.15px;cursor:pointer;text-align:left}
+.boxscore-toggle:hover{background:rgba(232,183,127,.14);border-color:rgba(232,183,127,.55)}
+.boxscore-toggle span{font-size:16px}
+.boxscore-error,.boxscore-unavailable{color:#d6b9a0;font-size:12px;padding:8px 0}
+.nfl-boxscore-panel,.fantasy-boxscore-panel{margin-top:12px;padding:13px;border:1px solid rgba(232,183,127,.2);border-radius:10px;background:rgba(5,17,29,.5);display:grid;gap:15px}
+.boxscore-panel-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;color:#f5d3aa;font-size:10px;letter-spacing:1px}
+.boxscore-panel-heading span{color:#91a2b1;font-size:8px;letter-spacing:.8px}
+.nfl-quarter-grid{display:grid;gap:5px}
+.nfl-quarter-row{display:grid;grid-template-columns:minmax(75px,1fr) repeat(5,26px);gap:6px;align-items:center;font-size:11px;color:#dce5ed}
+.nfl-quarter-row>*:not(:first-child){text-align:center}
+.nfl-quarter-row:first-child{color:#8ea1b2;font-size:9px}
+.nfl-team-stats> b,.nfl-player-groups> b{display:block;color:#f1c18e;font-size:10px;letter-spacing:1px;margin-bottom:8px}
+.nfl-team-stats>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.nfl-team-stats>div>span{display:flex;justify-content:space-between;gap:8px;padding:7px;background:rgba(255,255,255,.035);border-radius:5px;font-size:10px}
+.nfl-team-stats small{color:#8fa2b4}.nfl-team-stats strong{color:#f4eee7}
+.nfl-player-groups>div{margin-top:9px}.nfl-player-groups>div>strong{font-size:10px;color:#e9c59f}
+.nfl-player-groups p{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid rgba(255,255,255,.06);padding:6px 0;margin:0;font-size:10px;color:#e4e9ee}
+.nfl-player-groups p small{color:#92a5b5}.nfl-player-groups p em{font-style:normal;color:#d8b38c;text-align:right}
+.fantasy-boxscore-team{display:grid;gap:8px}.fantasy-boxscore-team-heading{display:flex;justify-content:space-between;gap:8px;color:#f1d2ad;font-size:12px}.fantasy-boxscore-team-heading strong{font-variant-numeric:tabular-nums}
+.fantasy-player-table{display:grid;gap:1px;overflow-x:auto}
+.fantasy-player-row{display:grid;grid-template-columns:minmax(105px,1.6fr) 34px 52px 46px 46px;gap:5px;align-items:center;padding:7px 5px;background:rgba(255,255,255,.025);font-size:10px;color:#dce4eb;min-width:310px}
+.fantasy-player-row>span:first-child{font-weight:700}.fantasy-player-row small{display:block;color:#8da0b0;font-size:8px;margin-top:2px}.fantasy-player-row strong{color:#f1c18e;font-variant-numeric:tabular-nums}
+.fantasy-player-header{color:#90a4b6;font-size:8px;letter-spacing:.6px;background:rgba(232,183,127,.08)}
+@media(max-width:520px){.boxscore-panel-heading{align-items:flex-start;flex-direction:column}.nfl-quarter-row{grid-template-columns:minmax(65px,1fr) repeat(5,22px);font-size:10px}.nfl-player-groups p{flex-direction:column;gap:3px}.nfl-player-groups p em{text-align:left}}
