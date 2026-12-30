@@ -1538,3 +1538,40 @@ button:disabled{cursor:not-allowed!important;opacity:.48;filter:saturate(.55)}
   .rivalry-duel-score>div{padding:9px 7px}
 }
 @media(prefers-reduced-motion:reduce){.newsroom-columns article:hover,.rivalry-feature:hover{transform:none}}
+
+
+/* KFC North identity system + editorial stat graphics */
+.league-crest{display:block;width:74px;height:84px;flex:none;filter:drop-shadow(0 8px 12px #0005)}
+.league-crest-compact{width:48px;height:54px}
+.newsroom-brand-lockup{position:relative;z-index:2;display:flex;align-items:center;gap:12px;min-width:0}
+.newsroom-brand-lockup>span{display:grid;gap:1px;font-family:Georgia,serif;line-height:1.02}
+.newsroom-brand-lockup strong{font-size:clamp(13px,1.5vw,18px);font-weight:900;letter-spacing:1.5px}
+.newsroom-brand-lockup em{font-size:clamp(20px,2.2vw,28px);font-weight:900;font-style:italic;letter-spacing:1px;color:#f0bd8b}
+.newsroom-masthead{gap:20px!important}
+.newsroom-stat-feature{position:relative;overflow:hidden;margin:0 0 18px;padding:clamp(18px,3vw,28px);border:1px solid #526a80;border-radius:7px;background:radial-gradient(ellipse at 100% 0,#a4513b2b,transparent 38%),linear-gradient(135deg,#1d354d,#101f30 78%);box-shadow:0 16px 30px #0003,inset 0 1px #ffffff12}
+.newsroom-stat-feature:after{content:"01—05";position:absolute;right:15px;bottom:-23px;color:#ffffff08;font-size:clamp(70px,12vw,130px);font-weight:1000;font-style:italic;letter-spacing:-8px;pointer-events:none}
+.newsroom-stat-heading{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:17px;border-bottom:1px solid #64788b}
+.newsroom-stat-heading>div>span{color:#f0b184;font-size:8px;font-weight:1000;letter-spacing:2px}
+.newsroom-stat-heading h3{margin:5px 0 0!important;font-family:Georgia,serif;font-size:clamp(19px,2.4vw,27px)!important;letter-spacing:.2px}
+.newsroom-stat-heading>b{padding:7px 10px;border:1px solid #e18a5560;background:#e18a5514;color:#f4c58b;font-size:9px;letter-spacing:1.4px}
+.newsroom-stat-bars{position:relative;z-index:1;display:grid;gap:15px;padding:21px 0 15px}
+.newsroom-stat-row{display:grid;grid-template-columns:32px minmax(105px,1.1fr) minmax(70px,2fr) 62px;align-items:center;gap:12px}
+.newsroom-stat-rank{color:#e8a477;font-size:11px;font-weight:1000;font-variant-numeric:tabular-nums}
+.newsroom-stat-team{display:grid;gap:3px;min-width:0}
+.newsroom-stat-team strong{overflow:hidden;color:#f5f2ed;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.newsroom-stat-team span{color:#91a5b8;font-size:8px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.newsroom-stat-track{height:12px;overflow:hidden;border:1px solid #536b80;border-radius:2px;background:#0b1826}
+.newsroom-stat-track i{display:block;height:100%;min-width:3px;border-radius:1px;background:linear-gradient(90deg,#b64e3e,#e18a55 70%,#f4c58b);box-shadow:0 0 15px #e18a5540}
+.newsroom-stat-value{text-align:right;color:#f4c58b;font-size:clamp(15px,2vw,20px);font-weight:1000;font-variant-numeric:tabular-nums}
+.newsroom-stat-empty{position:relative;z-index:1;padding:18px 0;color:#b9c8d6;font-size:12px}
+.newsroom-stat-foot{position:relative;z-index:1;display:flex;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px solid #40566c;color:#8196a9;font-size:8px;font-weight:900;letter-spacing:1.3px}
+@media(max-width:620px){
+ .newsroom-masthead{align-items:flex-start!important}
+ .newsroom-brand-lockup{gap:8px}
+ .league-crest-compact{width:39px;height:45px}
+ .newsroom-stat-row{grid-template-columns:23px minmax(82px,1fr) minmax(45px,1.2fr) 51px;gap:7px}
+ .newsroom-stat-team strong{font-size:10px}
+ .newsroom-stat-team span{font-size:7px}
+ .newsroom-stat-track{height:9px}
+ .newsroom-stat-foot{font-size:7px;letter-spacing:.7px}
+}
