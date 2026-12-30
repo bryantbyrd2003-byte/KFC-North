@@ -3,6 +3,7 @@ export type EspnTeam = {
   wins: number; losses: number; ties: number; pointsFor: number; pointsAgainst: number;
   playoffSeed?: number; finalRank?: number;
 };
+export type EspnBoxScorePlayer = { id: number; name: string; position: string; proTeam: string; lineup: string; points: number | null; projectedPoints: number | null };
 export type EspnMatchup = {
   id: number; week: number; homeTeamId: number; awayTeamId: number;
   homeScore: number; awayScore: number; winner: "HOME" | "AWAY" | "TIE" | "PENDING";
@@ -10,6 +11,7 @@ export type EspnMatchup = {
   homeProjectedPoints?: number; awayProjectedPoints?: number;
   homeTopProjectedPlayer?: { name: string; points: number } | null;
   awayTopProjectedPlayer?: { name: string; points: number } | null;
+  homePlayers: EspnBoxScorePlayer[]; awayPlayers: EspnBoxScorePlayer[];
 };
 export type EspnDraftPick = {
   id: number; overallPickNumber: number; round: number; roundPickNumber: number;
@@ -204,6 +206,29 @@ export async function getLeagueSeason(leagueId: number, season: number, leagueNa
     const away = Number(m.away?.totalPoints ?? m.away?.totalPointsLive ?? 0);
     const espnWinner = String(m.winner || "").toUpperCase();
     const winner = espnWinner === "HOME" || espnWinner === "AWAY" || espnWinner === "TIE" ? espnWinner : "PENDING";
+    const boxScorePlayers = (side: any) => {
+      const entries = side?.rosterForCurrentScoringPeriod?.entries || [];
+      return entries.map((entry: any) => {
+        const player = entry.playerPoolEntry?.player || entry.player || {};
+        const stats = Array.isArray(player.stats) ? player.stats : [];
+        const actual = stats.filter((stat: any) =>
+          Number(stat.statSourceId) === 0 &&
+          Number(stat.statSplitTypeId) === 1 &&
+          Number(stat.scoringPeriodId) === Number(m.scoringPeriodId ?? scoringPeriodId)
+        ).map((stat: any) => Number(stat.appliedTotal ?? stat.appliedStats?.total)).filter(Number.isFinite);
+        const projected = stats.filter((stat: any) =>
+          Number(stat.statSourceId) === 1 &&
+          Number(stat.statSplitTypeId) === 1 &&
+          Number(stat.scoringPeriodId) === Number(m.scoringPeriodId ?? scoringPeriodId)
+        ).map((stat: any) => Number(stat.appliedTotal ?? stat.appliedStats?.total)).filter(Number.isFinite);
+        const position = player.defaultPosition?.abbreviation || player.position?.abbreviation || player.position || "—";
+        const proTeam = player.proTeamAbbreviation || player.proTeam?.abbreviation || "—";
+        const lineup = entry.lineupSlotId === 20 ? "BENCH" : (entry.lineupSlotId === 21 ? "IR" : "STARTER");
+        const points = actual.length ? actual[0] : (Number.isFinite(Number(entry.playerPoolEntry?.appliedStatTotal)) ? Number(entry.playerPoolEntry.appliedStatTotal) : null);
+        return { id: Number(player.id ?? entry.playerId ?? 0), name: String(player.fullName || [player.firstName, player.lastName].filter(Boolean).join(" ") || "Unknown player"), position: String(position), proTeam: String(proTeam), lineup, points, projectedPoints: projected.length ? projected[0] : null };
+      }).filter((player: any) => player.id > 0 && player.name !== "Unknown player")
+        .sort((a: any, b: any) => (b.points ?? -1) - (a.points ?? -1));
+    };
     const topProjected = (side: any) => {
       const entries = side?.rosterForCurrentScoringPeriod?.entries || [];
       const candidates = entries.map((entry: any) => {
@@ -230,7 +255,9 @@ export async function getLeagueSeason(leagueId: number, season: number, leagueNa
       homeProjectedPoints: Number.isFinite(Number(m.home?.totalProjectedPointsLive)) && Number(m.home?.totalProjectedPointsLive) > 0 ? Number(m.home.totalProjectedPointsLive) : undefined,
       awayProjectedPoints: Number.isFinite(Number(m.away?.totalProjectedPointsLive)) && Number(m.away?.totalProjectedPointsLive) > 0 ? Number(m.away.totalProjectedPointsLive) : undefined,
       homeTopProjectedPlayer: homeTop,
-      awayTopProjectedPlayer: awayTop
+      awayTopProjectedPlayer: awayTop,
+      homePlayers: boxScorePlayers(m.home),
+      awayPlayers: boxScorePlayers(m.away)
     };
   });
   // Resolve only the players actually present in this draft. The unfiltered
