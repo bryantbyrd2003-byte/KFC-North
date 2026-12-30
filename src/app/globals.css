@@ -1629,3 +1629,9 @@ button:disabled{cursor:not-allowed!important;opacity:.48;filter:saturate(.55)}
 .nfl-player-stat-header{color:#91a7b8;background:rgba(232,183,127,.075);font-size:8px;font-weight:900;letter-spacing:.65px;text-transform:uppercase}
 .nfl-player-name{font-weight:700}.nfl-player-name small{display:block;margin-top:2px;color:#90a3b3;font-size:8px;font-weight:500}
 .nfl-player-stat-row:not(.nfl-player-stat-header)>span:not(:first-child){color:#f2c895}
+
+/* Give expanded NFL box scores the full scoreboard width; reflow every game below it. */
+.nfl-score-grid-expanded{grid-template-columns:minmax(0,1fr)}
+.nfl-score-grid-expanded .nfl-game-card{width:100%;min-width:0}
+.nfl-game-card-expanded{grid-column:1/-1}
+.nfl-game-card-expanded .nfl-player-stat-table{overflow-x:auto;max-width:100%}
