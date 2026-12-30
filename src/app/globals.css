@@ -1619,3 +1619,13 @@ button:disabled{cursor:not-allowed!important;opacity:.48;filter:saturate(.55)}
 .fantasy-player-row>span:first-child{font-weight:700}.fantasy-player-row small{display:block;color:#8da0b0;font-size:8px;margin-top:2px}.fantasy-player-row strong{color:#f1c18e;font-variant-numeric:tabular-nums}
 .fantasy-player-header{color:#90a4b6;font-size:8px;letter-spacing:.6px;background:rgba(232,183,127,.08)}
 @media(max-width:520px){.boxscore-panel-heading{align-items:flex-start;flex-direction:column}.nfl-quarter-row{grid-template-columns:minmax(65px,1fr) repeat(5,22px);font-size:10px}.nfl-player-groups p{flex-direction:column;gap:3px}.nfl-player-groups p em{text-align:left}}
+
+/* Explicit column labels for NFL offensive and defensive player stats */
+.nfl-player-stat-group{margin-top:12px}
+.nfl-player-category{display:block;margin-bottom:8px;color:#f1c18e;font-size:11px;letter-spacing:.45px;text-transform:uppercase}
+.nfl-player-stat-table{overflow-x:auto}
+.nfl-player-stat-row{display:grid;grid-template-columns:minmax(125px,1.6fr) repeat(var(--nfl-stat-count,6),minmax(38px,1fr));gap:6px;align-items:center;min-width:max-content;padding:8px 7px;border-bottom:1px solid rgba(255,255,255,.055);color:#e3eaf0;font-size:10px}
+.nfl-player-stat-row>span:not(:first-child){text-align:center;font-variant-numeric:tabular-nums}
+.nfl-player-stat-header{color:#91a7b8;background:rgba(232,183,127,.075);font-size:8px;font-weight:900;letter-spacing:.65px;text-transform:uppercase}
+.nfl-player-name{font-weight:700}.nfl-player-name small{display:block;margin-top:2px;color:#90a3b3;font-size:8px;font-weight:500}
+.nfl-player-stat-row:not(.nfl-player-stat-header)>span:not(:first-child){color:#f2c895}
