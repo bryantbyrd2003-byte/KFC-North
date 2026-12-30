@@ -270,7 +270,7 @@ export default function Home(){
       {nflLoading&&<div className="nfl-board-empty">Loading the latest NFL schedule and scores…</div>}
       {nflError&&!nflLoading&&<div className="error"><b>Could not load NFL scores.</b><p>{nflError}</p><small>Refresh to try the ESPN scoreboard again.</small></div>}
       {!nflLoading&&!nflError&&nflGames.length===0&&<div className="nfl-board-empty">No games are listed in the current ESPN scoreboard window. Check back around the next kickoff.</div>}
-      {!nflLoading&&!nflError&&nflGames.length>0&&<div className="nfl-score-grid">{nflGames.map(game=><article className={"nfl-game-card "+(game.statusState==="in"?"nfl-game-live":"")} key={game.id}>
+      {!nflLoading&&!nflError&&nflGames.length>0&&<div className={"nfl-score-grid"+(Object.values(openNFLBoxes).some(Boolean)?" nfl-score-grid-expanded":"")}>{nflGames.map(game=><article className={"nfl-game-card "+(game.statusState==="in"?"nfl-game-live":"")+(openNFLBoxes[game.id]?" nfl-game-card-expanded":"")} key={game.id}>
         <div className="nfl-game-top"><span>{game.statusState==="in"?<><i className="nfl-live-dot"/> LIVE</>:game.completed?"FINAL":"UPCOMING"}</span><b>{game.status}</b></div>
         {[game.away,game.home].map((team,index)=>team&&<div className={"nfl-team-row "+(team.winner?"nfl-team-winner":"")} key={team.id||index}>
           <div className="nfl-team-identity">{team.logo?<img src={team.logo} alt="" loading="lazy"/>:<span className="nfl-team-monogram">{team.abbreviation}</span>}<div><b>{team.name}</b><small>{team.abbreviation}{team.record?" · "+team.record:""}</small></div></div>
