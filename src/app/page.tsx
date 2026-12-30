@@ -100,6 +100,7 @@ export default function Home(){
   const [data,setData]=useState<League|null>(null);
   const [nflGames,setNflGames]=useState<NFLGame[]>([]);
   const [nflBoxScores,setNflBoxScores]=useState<Record<string,NFLBoxScore>>({});
+  const [openNFLBoxes,setOpenNFLBoxes]=useState<Record<string,boolean>>({});
   const [nflBoxLoading,setNflBoxLoading]=useState<string|null>(null);
   const [nflBoxErrors,setNflBoxErrors]=useState<Record<string,string>>({});
   const [openFantasyBoxes,setOpenFantasyBoxes]=useState<Record<number,boolean>>({});
@@ -276,9 +277,9 @@ export default function Home(){
           <strong>{team.score===null?"—":team.score}</strong>
         </div>)}
         <div className="nfl-game-bottom"><span>{game.date?new Date(game.date).toLocaleString([],{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"Kickoff TBD"}</span><small>{game.venue||game.broadcast||"NFL"}</small></div>
-        <button className="boxscore-toggle" onClick={()=>loadNFLBoxScore(game.id)} aria-expanded={Boolean(nflBoxScores[game.id])}>{nflBoxLoading===game.id?"LOADING BOX SCORE…":nflBoxScores[game.id]?"BOX SCORE LOADED":"VIEW BOX SCORE"} <span>＋</span></button>
+        <button className="boxscore-toggle" onClick={()=>{setOpenNFLBoxes(prev=>({...prev,[game.id]:!prev[game.id]}));if(!nflBoxScores[game.id])void loadNFLBoxScore(game.id);}} aria-expanded={Boolean(openNFLBoxes[game.id])}>{nflBoxLoading===game.id?"LOADING BOX SCORE…":openNFLBoxes[game.id]?"HIDE BOX SCORE":"VIEW BOX SCORE"} <span>{openNFLBoxes[game.id]?"−":"＋"}</span></button>
         {nflBoxErrors[game.id]&&<p className="boxscore-error">{nflBoxErrors[game.id]}</p>}
-        {nflBoxScores[game.id]&&<div className="nfl-boxscore-panel">
+        {openNFLBoxes[game.id]&&nflBoxScores[game.id]&&<div className="nfl-boxscore-panel">
           <div className="boxscore-panel-heading"><b>GAME DETAILS</b><span>ESPN OFFICIAL GAME SUMMARY</span></div>
           <div className="nfl-quarter-grid"><div className="nfl-quarter-row"><b>TEAM</b><b>1</b><b>2</b><b>3</b><b>4</b><b>T</b></div>{nflBoxScores[game.id].teams.map(team=><div className="nfl-quarter-row" key={team.id}><b>{team.name}</b>{[1,2,3,4].map(q=><span key={q}>{team.linescores.find(x=>x.period===q)?.value??"—"}</span>)}<strong>{team.linescores.reduce((sum,x)=>sum+x.value,0)}</strong></div>)}</div>
           {nflBoxScores[game.id].teams.map(team=><div className="nfl-team-stats" key={team.id}><b>{team.name} · TEAM STATS</b><div>{team.statistics.map(stat=><span key={stat.label}><small>{stat.label}</small><strong>{stat.displayValue}</strong></span>)}</div></div>)}
